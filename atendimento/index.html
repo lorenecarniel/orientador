@@ -1097,7 +1097,7 @@ function renderApprovalPending(profile,user){
   b.disabled=false;b.textContent="Verificar status da aprovação";
   if(error){toast("Não foi possível consultar a aprovação: "+error.message);return}
   if(data?.approval_status==="approved"&&data?.onboarding_step==="completed"){
-   $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();toast("Cadastro aprovado! Bem-vindo ao OrientaDor.");return;
+   await ensureProfessionalOnboarding(user);return;
   }
   toast("Seu cadastro ainda está em análise. Avisaremos quando houver uma atualização.");
  };

@@ -1060,7 +1060,7 @@ function showPanel(user){
 }
 async function ensureProfessionalOnboarding(user){
  if(!user||!odSupabase)return;
- const {data,error}=await odSupabase.from("professional_profiles").select("id,full_name,professional_type,specialty,phone,city,approval_status,onboarding_step,onboarding_completed").eq("id",user.id).maybeSingle();
+ const {data,error}=await odSupabase.from("professional_profiles").select("id,full_name,professional_type,specialty,phone,city,approval_status,onboarding_step,initial_setup_completed").eq("id",user.id).maybeSingle();
  if(error){console.warn("Não foi possível verificar onboarding:",error.message);renderAccessError("Não foi possível verificar seu cadastro. Atualize a página ou tente novamente.");return}
  if(data?.approval_status!=="approved"||data?.onboarding_step!=="completed"){
   if(data&&data.onboarding_step==="review"){renderApprovalPending(data,user);return}
@@ -1073,7 +1073,7 @@ async function ensureProfessionalOnboarding(user){
   renderSubscriptionBlocked();return;
  }
  professionalPlan=subscription.plan_key;
- if(data.onboarding_completed!==true){const {data:setupProfile,error:setupProfileError}=await odSupabase.from("professional_profiles").select("full_name,professional_type,specialty,phone,city,address,location_url,registration_number,public_bio,education,experience,public_email,website_url,instagram_url,linkedin_url,avatar_url,accepted_insurances").eq("id",user.id).maybeSingle();if(setupProfileError){renderAccessError("Não foi possível carregar seus dados para a configuração inicial.");return}initialSetupProfile=setupProfile||{};renderInitialSetup(user,1);return;}
+ if(data.initial_setup_completed!==true){const {data:setupProfile,error:setupProfileError}=await odSupabase.from("professional_profiles").select("full_name,professional_type,specialty,phone,city,address,location_url,registration_number,public_bio,education,experience,public_email,website_url,instagram_url,linkedin_url,avatar_url,accepted_insurances").eq("id",user.id).maybeSingle();if(setupProfileError){renderAccessError("Não foi possível carregar seus dados para a configuração inicial.");return}initialSetupProfile=setupProfile||{};renderInitialSetup(user,1);return;}
  applyPlanAccess();
  $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();refreshHeaderNotifications();
 }
@@ -1181,7 +1181,7 @@ async function saveInitialSetupStep(user,step){
  }catch(err){toast("Não foi possível salvar esta etapa: "+(err.message||"Tente novamente."));button.disabled=false;button.textContent=step===3?"Salvar e concluir":"Salvar e continuar"}
 }
 async function finishInitialSetup(){
- const {error}=await odSupabase.from("professional_profiles").update({onboarding_completed:true}).eq("id",currentUser.id);
+ const {error}=await odSupabase.from("professional_profiles").update({initial_setup_completed:true}).eq("id",currentUser.id);
  if(error){toast("Não foi possível concluir a configuração: "+error.message);return}
  $("#authRoot").innerHTML="";$(".app").classList.remove("auth-locked");professionalPlan=professionalPlan||"basic";state.page="overview";render();refreshHeaderNotifications();toast("Configuração inicial concluída. Você pode editar seus dados quando quiser.");
 }

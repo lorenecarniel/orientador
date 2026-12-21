@@ -1121,6 +1121,10 @@ async function ensureProfessionalOnboarding(user){
  const {data:profileData,error:profileError}=await odSupabase.from("professional_profiles").select("id,profile_review_status,profile_review_note,is_public,full_name,professional_type,specialty,phone,city").eq("id",user.id).maybeSingle();
  if(profileError){renderAccessError("Não foi possível carregar o status do perfil profissional.");return}
  professionalProfileWorkflow={status:profileData?.profile_review_status||"draft",note:profileData?.profile_review_note||"",isPublic:!!profileData?.is_public};
+ if(professionalProfileWorkflow.status==="draft"){
+  let promptSeen=false;try{promptSeen=localStorage.getItem("od_profile_prompt_seen_"+user.id)==="1"}catch(e){}
+  if(!promptSeen){state.page="profile";try{localStorage.setItem("od_profile_prompt_seen_"+user.id,"1")}catch(e){}}
+ }
  applyPlanAccess();
  $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();refreshHeaderNotifications();
 }

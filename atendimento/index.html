@@ -1195,7 +1195,7 @@ async function submitAuth(e){
    const {error}=await odSupabase.auth.signInWithPassword({email,password});if(error)throw error;
   }else if(authMode==="signup"){
    const fullName=$("#authName").value.trim();
-   const {data,error}=await odSupabase.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin+window.location.pathname}});
+   const {data,error}=await odSupabase.auth.signUp({email,password,options:{data:{full_name:fullName,selected_plan_key:selectedPlan||null,selected_billing_period:selectedPeriod||"monthly"},emailRedirectTo:window.location.origin+window.location.pathname}});
    if(error)throw error;
    if(!data.session){authNotice="Cadastro recebido! Verifique sua caixa de entrada para confirmar o e-mail e depois faça login.";authNoticeError=false;authMode="login";authScreen();}
   }else if(authMode==="recovery"){
@@ -1223,13 +1223,45 @@ async function showPanel(user){
  await ensureProfessionalOnboarding(user);
  if(!window.odConversationRefreshTimer){window.odConversationRefreshTimer=setInterval(()=>{if(!currentUser||$(".app").classList.contains("auth-locked"))return;refreshHeaderNotifications();if(state.page==="conversations"&&!document.querySelector("#conversationHistoryModal"))loadConversations()},12000)}
 }
+async function createAndOpenProfessionalCheckout(user,subscriptionId){
+ const {data:checkout,error}=await odSupabase.functions.invoke("mercadopago-create-checkout",{body:{subscription_id:subscriptionId}});
+ if(error)throw error;
+ if(!checkout?.checkout_url)throw new Error("O Mercado Pago não retornou o link de pagamento.");
+ window.location.assign(checkout.checkout_url);
+}
+async function resumeProfessionalCheckout(user,subscription){
+ let subscriptionId=subscription?.id||null;
+ if(!subscriptionId){
+  const meta=user?.user_metadata||{};
+  const stored=(()=>{try{return JSON.parse(localStorage.getItem("od_selected_plan")||"null")}catch(e){return null}})();
+  const plan=meta.selected_plan_key||stored?.plan;
+  const period=meta.selected_billing_period||stored?.period||"monthly";
+  if(!["basic","complete"].includes(plan)||!["monthly","annual"].includes(period))return false;
+  const {data,error}=await odSupabase.rpc("request_professional_plan",{requested_plan:plan,requested_period:period});
+  if(error)throw error;
+  subscriptionId=data;
+ }
+ if(!subscriptionId) return false;
+ await createAndOpenProfessionalCheckout(user,subscriptionId);
+ return true;
+}
 async function ensureProfessionalOnboarding(user){
  if(!user||!odSupabase)return;
- const {data:subscription,error:subscriptionError}=await odSupabase.from("professional_subscriptions").select("plan_key,status,payment_enabled,payment_status,starts_at,ends_at,created_at").eq("professional_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ const {data:subscription,error:subscriptionError}=await odSupabase.from("professional_subscriptions").select("id,plan_key,status,payment_enabled,payment_status,payment_preference_id,starts_at,ends_at,created_at").eq("professional_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(subscriptionError){console.warn("Não foi possível verificar o plano:",subscriptionError.message);renderAccessError("Não foi possível validar sua assinatura. Tente novamente em instantes.");return}
  const now=Date.now(),starts=subscription?.starts_at?new Date(subscription.starts_at).getTime():0,ends=subscription?.ends_at?new Date(subscription.ends_at).getTime():Infinity;
- if(!subscription||(subscription.payment_status!=="approved"&&!(subscription.status==="active"&&subscription.payment_enabled===true))||starts>now||ends<now||!["basic","complete"].includes(subscription.plan_key)){
+ if(!subscription){
+  try{const started=await resumeProfessionalCheckout(user,null);if(started)return}catch(err){console.error("Falha ao iniciar checkout após cadastro:",err);renderSubscriptionBlocked(err.message||"Não foi possível abrir o pagamento. Tente novamente.");return}
   renderSubscriptionBlocked();return;
+ }
+ if(subscription.payment_status!=="approved"&&!(subscription.status==="active"&&subscription.payment_enabled===true)){
+  if(subscription.status==="pending_activation"&&(!subscription.payment_preference_id||subscription.payment_status==="not_started")){
+   try{await resumeProfessionalCheckout(user,subscription);return}catch(err){console.error("Falha ao retomar checkout:",err);renderSubscriptionBlocked(err.message||"Não foi possível abrir o pagamento. Tente novamente.",subscription);return}
+  }
+  renderSubscriptionBlocked("",subscription);return;
+ }
+ if(starts>now||ends<now||!["basic","complete"].includes(subscription.plan_key)){
+  renderSubscriptionBlocked("",subscription);return;
  }
  professionalPlan=subscription.plan_key;
  const {data:profileData,error:profileError}=await odSupabase.from("professional_profiles").select("id,profile_review_status,profile_review_note,is_public,full_name,professional_type,specialty,phone,city,avatar_url").eq("id",user.id).maybeSingle();
@@ -1251,12 +1283,13 @@ function applyPlanAccess(){
 function renderAccessError(message){
  $(".app").classList.add("auth-locked");
  $("#authRoot").innerHTML='<section class="onboarding-screen"><div class="onboarding-card"><h1>Não foi possível validar seu acesso</h1><p>'+esc(message)+'</p><button class="btn primary" id="retryAccess">Tentar novamente</button><button class="btn" id="accessLogout" style="margin-left:8px">Sair da conta</button></div></section>';
+ $("#retryPayment").onclick=async()=>{const b=$("#retryPayment");b.disabled=true;b.textContent="Abrindo pagamento...";try{await resumeProfessionalCheckout(currentUser,subscription)}catch(err){toast("Não foi possível abrir o pagamento: "+(err.message||"Tente novamente."));b.disabled=false;b.textContent="Ir para o pagamento"}};
  $("#retryAccess").onclick=()=>ensureProfessionalOnboarding(currentUser);
  $("#accessLogout").onclick=async()=>{const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message)};
 }
-function renderSubscriptionBlocked(){
+function renderSubscriptionBlocked(message="",subscription=null){
  $(".app").classList.add("auth-locked");
- $("#authRoot").innerHTML='<section class="onboarding-screen"><div class="onboarding-card"><div class="eyebrow">PAGAMENTO PENDENTE</div><h1>Estamos aguardando a confirmação do pagamento</h1><p>Assim que o Mercado Pago confirmar o pagamento do seu plano, seu painel será liberado para uso. O perfil profissional poderá ser preenchido depois e passará por análise antes de aparecer no site.</p><button class="btn primary" id="retryAccess">Verificar assinatura</button><button class="btn" id="accessLogout" style="margin-left:8px">Sair da conta</button></div></section>';
+ $("#authRoot").innerHTML='<section class="onboarding-screen"><div class="onboarding-card"><div class="eyebrow">PAGAMENTO PENDENTE</div><h1>Estamos aguardando a confirmação do pagamento</h1><p>'+esc(message||"Assim que o Mercado Pago confirmar o pagamento do seu plano, seu painel será liberado para uso. O perfil profissional poderá ser preenchido depois e passará por análise antes de aparecer no site.")+'</p><button class="btn primary" id="retryPayment" type="button">Ir para o pagamento</button><button class="btn" id="retryAccess" type="button" style="margin-left:8px">Verificar assinatura</button><button class="btn" id="accessLogout" type="button" style="margin-left:8px">Sair da conta</button></div></section>';
  $("#retryAccess").onclick=()=>ensureProfessionalOnboarding(currentUser);
  $("#accessLogout").onclick=async()=>{const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message)};
 }

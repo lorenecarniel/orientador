@@ -263,6 +263,36 @@ body{background:linear-gradient(135deg,#f7f9fc 0%,#f1f5fa 100%);color:var(--ink)
 @media(max-width:700px){.content{padding:18px 14px 30px}.dash-welcome{padding:24px;min-height:0;border-radius:18px}.dash-welcome h1{font-size:24px}.dash-profile-card{padding:16px}.dash-shortcuts{grid-template-columns:1fr 1fr}.dash-shortcut{min-height:155px;padding:16px}.topbar{padding:0 14px}}
 @media(max-width:420px){.dash-shortcuts{grid-template-columns:1fr}.dash-shortcut{min-height:0}}
 
+
+/* Dashboard refinement: profile as primary card and action-oriented shortcuts */
+.dash-profile-card{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(260px,1.1fr) auto;align-items:center;gap:24px;padding:25px 27px;margin-bottom:28px;border:1px solid #dce8f1;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fbfdff 68%,#f0f7fc 100%);box-shadow:0 12px 30px rgba(8,47,82,.065)}
+.dash-profile-main{display:flex;align-items:center;gap:16px;min-width:0}
+.dash-profile-photo{width:68px;height:68px;flex:0 0 68px;border-radius:20px;box-shadow:0 0 0 5px #edf5fb;font-size:20px}
+.dash-profile-name{min-width:0}
+.dash-profile-name small{font-size:9px;letter-spacing:.14em;font-weight:800;color:#7892a7}
+.dash-profile-name h2{font-size:19px;margin:7px 0 5px;color:#103b5c}
+.dash-profile-name p{font-size:11px;line-height:1.5;color:#718596;margin:0}
+.dash-profile-state{border-left:1px solid #e4edf4;padding:4px 0 4px 24px;min-width:0}
+.dash-profile-state strong{font-size:11px;display:inline-flex;align-items:center;gap:5px}
+.dash-profile-state p{font-size:11px;line-height:1.55;margin:8px 0 0;color:#718596}
+.dash-profile-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:185px}
+.dash-profile-actions .btn{white-space:nowrap;text-align:center;padding:11px 14px;font-size:11px}
+.dash-profile-public{background:#fff;border-color:#dce8f1;color:#175a84;text-decoration:none}
+.dash-profile-public:hover{background:#f2f8fc;border-color:#b9d2e4}
+.dash-shortcuts{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px}
+.dash-shortcut{position:relative;min-height:166px;padding:19px 20px 18px 22px;border:1px solid #dfe9f1;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(8,47,82,.025);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.dash-shortcut:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:#b7d3e7;transition:background .18s}
+.dash-shortcut:hover{transform:translateY(-3px);border-color:#b8d2e5;box-shadow:0 12px 24px rgba(8,47,82,.075)}
+.dash-shortcut:hover:before{background:#0b72ad}
+.dash-shortcut-icon{width:42px;height:42px;border-radius:13px;background:#edf5fb;color:#0b5683;font-size:19px}
+.dash-shortcut b{font-size:13px;color:#123b59;margin-top:3px}
+.dash-shortcut small{font-size:11px;line-height:1.5;color:#7d8d9b;min-height:30px}
+.dash-arrow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:10px;border-top:1px solid #edf2f6;color:#176a9e;font-size:10px}
+.dash-arrow:after{content:"↗";width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#edf5fb;font-size:13px}
+@media(max-width:1050px){.dash-profile-card{grid-template-columns:1fr 1fr}.dash-profile-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-start;flex-wrap:wrap}.dash-profile-actions .btn{min-width:180px}}
+@media(max-width:700px){.dash-profile-card{grid-template-columns:1fr;padding:19px;gap:16px}.dash-profile-state{border-left:0;border-top:1px solid #e4edf4;padding:15px 0 0}.dash-profile-actions{grid-column:auto;flex-direction:column}.dash-profile-actions .btn{width:100%}.dash-shortcuts{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.dash-shortcuts{grid-template-columns:1fr}}
+
 </style></head>
 <body>
 <div class="app">
@@ -399,7 +429,6 @@ function overview(){
  const firstName=(currentUser?.user_metadata?.full_name||currentUser?.email||"profissional").split(/[ @]/)[0];
  const hasComplete=professionalPlan==="complete"||professionalPlan==="admin";
  const welcomeText=hasComplete?"Seu atendimento, sua agenda e suas automações em um só lugar.":"Gerencie sua agenda, seus pacientes e seus atendimentos em um só lugar.";
- const createFlow=hasComplete?'<button class="btn primary" data-go="builder">＋ Criar fluxo</button>':"";
  const completeMetrics=hasComplete?'<article class="dash-metric"><span class="dash-metric-icon">☷</span><div><small>Conversas carregadas</small><strong>'+state.conversations.length+'</strong><span>Na central de atendimento</span></div></article><article class="dash-metric"><span class="dash-metric-icon">⌘</span><div><small>Blocos no fluxo atual</small><strong>'+state.nodes.length+'</strong><span>'+esc(state.flowName||"Fluxo principal")+'</span></div></article>':"";
  const completeShortcuts=hasComplete?'<button class="dash-shortcut" data-go="conversations"><span class="dash-shortcut-icon">☷</span><b>Conversas</b><small>Acompanhe mensagens e atendimentos</small><span class="dash-arrow">Abrir conversas →</span></button><button class="dash-shortcut" data-go="builder"><span class="dash-shortcut-icon">⌘</span><b>Construtor de fluxos</b><small>Configure a jornada automatizada</small><span class="dash-arrow">Editar fluxo →</span></button>':"";
  const flowPanel=hasComplete?'<article class="panel dash-flow-panel"><div class="dash-panel-head"><div><span class="dash-kicker">AUTOMAÇÃO</span><h2>Seu fluxo atual</h2></div><span class="pill">Em edição</span></div><h3>'+esc(state.flowName||"Fluxo principal")+'</h3><p class="sub">'+state.nodes.length+' blocos configurados no construtor.</p><button class="btn primary" data-go="builder">Continuar editando</button></article>':'<article class="panel dash-flow-panel"><div class="dash-panel-head"><div><span class="dash-kicker">SEU ESPAÇO</span><h2>Atendimento organizado</h2></div></div><h3>Cuide da sua rotina profissional</h3><p class="sub">Acesse sua agenda, cadastre pacientes e mantenha os prontuários organizados.</p><button class="btn primary" data-go="patients">Acessar pacientes</button></article>';
@@ -411,8 +440,9 @@ function overview(){
  const statusText=profileStatus==="approved"?"Perfil ativo e publicado":profileStatus==="pending"?"Perfil em análise":profileStatus==="changes_requested"?"Ajustes solicitados":"Perfil não enviado";
  const statusDescription=profileStatus==="approved"?"Seu perfil está visível no site. Novas alterações passarão por análise antes de serem publicadas.":profileStatus==="pending"?"Recebemos seus dados. Você pode continuar usando a plataforma enquanto a equipe analisa seu perfil.":profileStatus==="changes_requested"?(professionalProfileWorkflow.note||"A administração solicitou ajustes no seu perfil. Acesse Meu perfil para corrigir e reenviar."):"Preencha seu perfil profissional para solicitar a publicação na listagem do OrientaDor.";
  const statusAction=profileStatus==="approved"?"Editar meu perfil":profileStatus==="pending"?"Acompanhar análise":profileStatus==="changes_requested"?"Corrigir meu perfil":"Completar meu perfil";
- const profileCard='<article class="dash-profile-card"><div class="dash-profile-photo">'+profilePhoto+'</div><div class="dash-profile-name"><small>Meu perfil profissional</small><h2>'+esc(profileName)+'</h2><p>'+esc(profileRole)+' · '+esc(profileSpecialty)+'</p></div><div class="dash-profile-state"><strong class="'+profileStatus+'">'+(profileStatus==="approved"?"✓":profileStatus==="pending"?"◷":profileStatus==="changes_requested"?"!":"•")+' '+statusText+'</strong><p>'+esc(statusDescription)+'</p></div><div class="dash-profile-action"><button class="btn" data-go="profile">'+statusAction+' →</button></div></article>';
- return '<section class="dash-welcome"><div><span class="dash-kicker">ESPAÇO DO PROFISSIONAL</span><h1>Olá, '+esc(firstName)+'! 👋</h1><p>'+welcomeText+'</p></div>'+createFlow+'</section>'+profileCard+
+ const publicProfileAction=profileStatus==="approved"?'<a class="btn dash-profile-public" href="https://lorenecarniel.github.io/orientador/" target="_blank" rel="noopener">↗ Visualizar perfil no site</a>':"";
+ const profileCard='<article class="dash-profile-card"><div class="dash-profile-main"><div class="dash-profile-photo">'+profilePhoto+'</div><div class="dash-profile-name"><small>SEU PERFIL PROFISSIONAL</small><h2>'+esc(profileName)+'</h2><p>'+esc(profileRole)+' · '+esc(profileSpecialty)+'</p></div></div><div class="dash-profile-state"><strong class="'+profileStatus+'">'+(profileStatus==="approved"?"✓":profileStatus==="pending"?"◷":profileStatus==="changes_requested"?"!":"•")+' '+statusText+'</strong><p>'+esc(statusDescription)+'</p></div><div class="dash-profile-actions"><button class="btn primary" data-go="profile">'+statusAction+' →</button>'+publicProfileAction+'</div></article>';
+ return '<section class="dash-welcome"><div><span class="dash-kicker">ESPAÇO DO PROFISSIONAL</span><h1>Olá, '+esc(firstName)+'! 👋</h1><p>'+welcomeText+'</p></div></section>'+profileCard+
  '<section class="dash-metrics">'+completeMetrics+'<article class="dash-metric"><span class="dash-metric-icon">▦</span><div><small>Agenda profissional</small><strong>Agenda</strong><span>Consulte e gerencie horários</span></div><button class="dash-link" data-go="agenda">Abrir →</button></article></section>'+
  '<section class="dash-section"><div class="dash-section-head"><div><span class="dash-kicker">ACESSO RÁPIDO</span><h2>O que você deseja fazer?</h2><p>Atalhos para as principais áreas da plataforma.</p></div></div><div class="dash-shortcuts">'+completeShortcuts+'<button class="dash-shortcut" data-go="agenda"><span class="dash-shortcut-icon">▦</span><b>Agenda</b><small>Gerencie consultas e disponibilidade</small><span class="dash-arrow">Abrir agenda →</span></button><button class="dash-shortcut" data-go="patients"><span class="dash-shortcut-icon">♙</span><b>Pacientes</b><small>Consulte seus pacientes e prontuários</small><span class="dash-arrow">Abrir pacientes →</span></button></div></section>'+
  '<section class="dash-bottom">'+flowPanel+'<article class="dash-panel-note"><span class="dash-note-icon">✦</span><div><h3>Uma experiência de cuidado mais simples</h3><p>Organize seus atendimentos, facilite o agendamento e acompanhe seus pacientes.</p><button class="dash-link" data-go="profile">Completar meu perfil →</button></div></article></section>';

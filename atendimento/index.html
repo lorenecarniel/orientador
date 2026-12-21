@@ -1103,16 +1103,17 @@ async function submitAuth(e){
   }
  }catch(err){authNotice=err.message||"Não foi possível concluir. Tente novamente.";authNoticeError=true;authScreen();}
 }
-function showPanel(user){
- currentUser=user;professionalPlan="";loadUserWorkspace(user);$("#authRoot").innerHTML="";$(".app").classList.add("auth-locked");
+async function showPanel(user){
+ currentUser=user;
+ // Contas administrativas usam exclusivamente o painel /admin/.
+ const isAdmin=await checkPlatformAdmin();
+ if(isAdmin){window.location.replace("../admin/");return}
+ professionalPlan="";loadUserWorkspace(user);$("#authRoot").innerHTML="";$(".app").classList.add("auth-locked");
  if($("#userAvatar"))$("#userAvatar").textContent=(user.user_metadata?.full_name||user.email||"OD").slice(0,2).toUpperCase();
  odSupabase.from("professional_profiles").select("full_name,avatar_url").eq("id",user.id).maybeSingle().then(({data})=>{if(data)updateHeaderAvatar(data.avatar_url,data.full_name||user.user_metadata?.full_name||user.email||"OD")});
  if($("#logoutBtn"))$("#logoutBtn").onclick=async()=>{const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message)};
  render();
- checkPlatformAdmin().then(async isAdmin=>{
-  if(isAdmin){professionalPlan="admin";$(".app").classList.remove("auth-locked");render();return}
-  await ensureProfessionalOnboarding(user);
- });
+ await ensureProfessionalOnboarding(user);
  if(!window.odConversationRefreshTimer){window.odConversationRefreshTimer=setInterval(()=>{if(!currentUser||$(".app").classList.contains("auth-locked"))return;refreshHeaderNotifications();if(state.page==="conversations"&&!document.querySelector("#conversationHistoryModal"))loadConversations()},12000)}
 }
 async function ensureProfessionalOnboarding(user){

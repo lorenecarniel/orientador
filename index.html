@@ -1511,7 +1511,7 @@
             <sc-for list="{{ professionals }}" as="p" hint-placeholder-count="3">
               <article data-m="pro-card" style="position: relative; background: var(--surface,#fff); border: 1px solid var(--line,#E6E9EC); border-radius: 18px; box-shadow: 0 18px 40px -34px rgba(1,53,94,0.55); padding: 16px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding-bottom: 16px">
                 
-                <div style="box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); position: static; background: url(&quot;img/chatgpt-image-sep-25-2026-07_54_54-am-mugun9g9-0yle.jpg&quot;) center / cover no-repeat; align-self: auto; width: 20%; height: 213px"></div><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-right: 0px; height: 100%; padding-top: 2px; padding-bottom: 2px">
+                <div style="box-sizing:border-box;position:relative;overflow:hidden;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);width:20%;height:213px;min-width:110px;background:#EAF2FB;display:flex;align-items:center;justify-content:center"><img src="{{ p.avatarUrl }}" alt="Foto de {{ p.name }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;color:#01355E;font-weight:700;font-size:1.5em">{{ p.initials }}</span></div><div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-right: 0px; height: 100%; padding-top: 2px; padding-bottom: 2px">
                   <div style="box-sizing: border-box; display: flex; flex-direction: column; gap: 0px; justify-content: normal; align-items: normal; width: 100%"><h2 style="margin:0; display:flex; align-items:center; gap:6px; font-family:'Poppins',sans-serif; font-weight:700; font-size:1.12em; color:var(--brand,#01355E);">
                     {{ p.name }}
                     <span aria-label="Registro verificado" style="font-family:'Material Symbols Rounded'; line-height:1; font-size:1.05em; color:#2F7BE5;">verified</span>
@@ -1560,7 +1560,7 @@
         <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: center; position: relative">
           
 
-          <div data-r="full" style="box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 19px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); position: static; width: 20%; height: 230px; background: url(&quot;img/chatgpt-image-sep-25-2026-07_54_54-am-mugwc4wd-m019.jpg&quot;) center / cover no-repeat"></div><div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 6px; width: 100%; position: relative">
+          <div data-r="full" style="box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:19px;box-shadow:0 1px 3px rgba(0,0,0,.08);width:20%;min-width:110px;height:230px;background:#EAF2FB"><img src="{{ proAvatarUrl }}" alt="Foto de {{ proName }}" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;color:#01355E;font-weight:700;font-size:1.7em">{{ proInitials }}</span></div><div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 6px; width: 100%; position: relative">
             <div style="box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; justify-content: normal; align-items: normal"><h1 style="margin: 0; display: flex; align-items: center; gap: 8px; font-family: 'Poppins',sans-serif; font-weight: 700; font-size: clamp(1.5em,3.6vw,1.95em); letter-spacing: -0.02em; color: var(--brand,#01355E); line-height: 1.15">
               {{ proName }}
               <span aria-label="Registro verificado" style="font-family:'Material Symbols Rounded'; line-height:1; font-size:0.8em; color:#2F7BE5; font-variation-settings:'FILL' 1;">verified</span>
@@ -1612,10 +1612,10 @@
             <section style="flex:1 1 420px; min-width:0; display:flex; flex-direction:column; gap:14px;">
               <h2 style="margin:0; font-family:'Poppins',sans-serif; font-size:1.14em; font-weight:700; color:var(--brand,#01355E);">Sobre mim</h2>
               <p style="margin:0; font-size:0.96em; line-height:1.75; color:var(--ink2,#4A6472); text-wrap:pretty;">{{ proAbout }}</p>
-              <blockquote style="margin:4px 0 0; display:flex; gap:12px; padding:16px 18px; border-radius:16px; background:#EAF2FB;">
+              <sc-if value="{{ proQuote }}" hint-placeholder-val="{{ false }}"><blockquote style="margin:4px 0 0; display:flex; gap:12px; padding:16px 18px; border-radius:16px; background:#EAF2FB;">
                 <span aria-hidden="true" style="flex:none; font-family:'Material Symbols Rounded'; line-height:1; font-size:1.6em; color:#2F7BE5; font-variation-settings:'FILL' 1;">format_quote</span>
                 <span style="font-size:0.94em; line-height:1.6; color:var(--brand,#01355E); font-style:italic;">{{ proQuote }}</span>
-              </blockquote>
+              </blockquote></sc-if>
             </section>
             <section style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px; background-color: #01355E; border-radius: 20px; padding-top: 21px; padding-right: 21px; padding-bottom: 21px; padding-left: 21px">
               <h2 style="margin: 0; font-family: 'Poppins',sans-serif; font-size: 1.14em; font-weight: 700; color: #FFFFFF">Principais atendimentos</h2>
@@ -3032,7 +3032,8 @@ componentDidMount() {
       reviews: String(p.reviews || '40').replace(/[^0-9]/g, '') || '40',
       stars: Array.from({ length: Math.round(this.ratingNum(p.rating)) }, () => 'star').join(' '),
       photoId: 'pro-photo-' + p.id,
-      tags: (this.PRO_TAGS[p.id] || []).map(label => ({ label })),
+      tags: String(p.specialty||"").split(/[,;\/|]+/).map(label=>label.trim()).filter(Boolean).map(label=>({label})),
+      avatarUrl:p.avatar_url||"",
       modalityIcon: p.modality === 'Online' ? 'computer' : (p.modality.indexOf('Online') >= 0 ? 'event_available' : 'local_hospital'),
       saveIcon: (s.savedPros || []).indexOf(p.id) >= 0 ? 'favorite' : 'favorite_border',
       saveAria: ((s.savedPros || []).indexOf(p.id) >= 0 ? 'Remover ' : 'Salvar ') + p.name,
@@ -3387,11 +3388,12 @@ componentDidMount() {
       proRating: this.ratingNum(pro.rating).toFixed(1).replace('.', ','),
       proReviews: String(pro.reviews || '40').replace(/[^0-9]/g, '') || '40',
       proHeadline: pro.profession + ' com foco em ' + pro.specialty.charAt(0).toLowerCase() + pro.specialty.slice(1) + '.',
-      proTags: (this.PRO_TAGS[pro.id] || []).map(label => ({ label })),
+      proTags: String(pro.specialty||"").split(/[,;\/|]+/).map(label=>label.trim()).filter(Boolean).map(label=>({label})),
+      proAvatarUrl: pro.avatar_url || "",
       proPlace: pro.city + ' - ' + pro.state, proModality: pro.modality,
       proAbout: pro.description || 'Este profissional ainda não adicionou uma apresentação pública.',
-      proQuote: '“Acredito em um cuidado individualizado, baseado em ciência e no seu objetivo de vida.”',
-      proServices: (this.PRO_TAGS[pro.id] || []).concat(pro.care ? [pro.care] : [], ['Avaliação funcional']).slice(0, 6).map((label, k) => ({ label, icon: ['accessibility_new', 'healing', 'fitness_center', 'monitor_heart', 'sports_gymnastics', 'assignment'][k % 6] })),
+      proQuote: '',
+      proServices: String(pro.specialty||'').split(/[,;\/|]+/).map(x=>x.trim()).filter(Boolean).slice(0,6).map((label,k)=>({label,icon:['accessibility_new','healing','fitness_center','monitor_heart','sports_gymnastics','assignment'][k%6]})),
       proEducation: String(pro.education || '').split(/\n|;/).map(x => x.trim()).filter(Boolean).map(title => ({ title, place: '' })),
       proReviewsList: [],
       proTabs: [['sobre', 'Sobre'], ['formacao', 'Formação'], ['esp', 'Especialidades'], ['local', 'Localização']].map(([id, label]) => {

@@ -187,7 +187,7 @@ body{background:linear-gradient(135deg,#f5f9fd 0%,#eef5fa 100%)}
  <button data-page="patients"><span class="ico">♙</span>Pacientes</button>
  <button data-page="preConsultations"><span class="ico">▤</span>Pré-consultas</button>
  
- <div class="agent-nav-group"><div class="agent-nav-title">✦ Agente Virtual</div><button class="agent-nav-sub" data-page="builder">▦ Fluxo de atendimento</button><button class="agent-nav-sub" data-page="channels">◉ Canais de atendimento</button></div>
+ <div class="agent-nav-group" id="agentNavGroup"><div class="agent-nav-title">✦ Agente Virtual</div><button class="agent-nav-sub" data-page="builder">▦ Fluxo de atendimento</button><button class="agent-nav-sub" data-page="channels">◉ Canais de atendimento</button></div>
  <button data-page="profile"><span class="ico">♙</span>Meu perfil</button>
  <button data-page="settings"><span class="ico">⚙</span>Configurações</button>
  </nav></div>
@@ -246,7 +246,7 @@ function loadUserWorkspace(user){
  state.flowName=getUserStorage("flowName","Meu atendimento");
  state.conversations=read("conversations",[]);
  state.channel=read("channel",{});
- state.edges=structuredClone(initialEdges);
+ state.edges=structuredClone(defaultFlowEdges);
  state.flowId=null;state.chatbotId=null;state.selected="welcome";state.flowDirty=false;state.flowLoading=false;
 }
 let state={page:"overview",nodes:structuredClone(initialNodes),selected:"welcome",flowName:"Atendimento inicial — Saúde",flowId:null,chatbotId:null,flowDirty:false,flowLoading:false,edges:structuredClone(initialEdges),previewTemplateId:null,conversations:[],channel:{}};
@@ -674,7 +674,7 @@ async function loadAppointmentTypes(){
  const {data,error}=await odSupabase.from("appointment_types").select("id,name,duration_minutes,price,is_active,modality,payment_options").eq("professional_id",currentUser.id).eq("is_active",true).order("name");
  if(error){toast("Erro ao carregar tipos de consulta: "+error.message);return}
  const types=data||[];
- const list=$("#appointmentTypesList");if(list)list.innerHTML=types.length?types.map(t=>'<div class="listrow"><div><b>'+esc(t.name)+'</b><small>'+t.duration_minutes+' min'+(t.price!==null&&t.price!==undefined?' · R$ '+Number(t.price).toFixed(2).replace(".",","):" · Sem valor informado")+'</small></div><div style="display:flex;gap:6px"><button class="icon-action edit-action" title="Editar" aria-label="Editar" data-edit-appointment-type="'+t.id+'">✎</button><button class="icon-action delete-action" title="Excluir" aria-label="Excluir" data-delete-appointment-type="'+t.id+'">×</button></div></div>').join(""):'<div class="empty">Nenhum tipo de consulta cadastrado.</div>';
+ const list=$("#appointmentTypesList");if(list)list.innerHTML=types.length?'<div style="overflow:auto"><table class="table"><thead><tr><th>Tipo de consulta</th><th>Duração</th><th>Modalidade</th><th>Pagamento</th><th>Valor</th><th>Ações</th></tr></thead><tbody>'+types.map(t=>'<tr><td><strong>'+esc(t.name)+'</strong></td><td>'+t.duration_minutes+' min</td><td>'+(t.modality==="online"?"Online":"Presencial")+'</td><td>'+(t.payment_options==="ambos"?"Particular e convênio":t.payment_options==="convenio"?"Convênio":"Particular")+'</td><td>'+(t.price!==null&&t.price!==undefined?"R$ "+Number(t.price).toFixed(2).replace(".",","):"—")+'</td><td><button class="icon-action edit-action" title="Editar" aria-label="Editar" data-edit-appointment-type="'+t.id+'">✎</button> <button class="icon-action delete-action" title="Excluir" aria-label="Excluir" data-delete-appointment-type="'+t.id+'">×</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum tipo de consulta cadastrado. Use “Novo tipo” para adicionar seu primeiro atendimento.</div>';
  const select=$("#appointmentTypeSelect");if(select){const selected=select.value;select.innerHTML='<option value="">Selecione um tipo</option>'+types.map(t=>'<option value="'+t.id+'" data-duration="'+t.duration_minutes+'">'+esc(t.name)+' · '+t.duration_minutes+' min</option>').join("");select.value=selected}
  document.querySelectorAll("[data-edit-appointment-type]").forEach(b=>b.onclick=()=>{const t=types.find(x=>x.id===b.dataset.editAppointmentType);if(!t)return;$("#appointmentTypeId").value=t.id;$("#appointmentTypeName").value=t.name;$("#appointmentTypeDuration").value=String(t.duration_minutes);$("#appointmentTypePrice").value=t.price??"";$("#appointmentTypeModality").value=t.modality||"presencial";$("#appointmentTypePayment").value=t.payment_options||"ambos";$("#appointmentTypeModal").classList.remove("hidden");$("#saveAppointmentType").textContent="Atualizar tipo";$("#cancelEditAppointmentType").classList.remove("hidden");$("#appointmentTypeName").focus()});
  document.querySelectorAll("[data-delete-appointment-type]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este tipo de consulta? Agendamentos antigos manterão seu histórico."))return;const {error}=await odSupabase.from("appointment_types").update({is_active:false}).eq("id",b.dataset.deleteAppointmentType).eq("professional_id",currentUser.id);if(error){toast("Erro ao excluir tipo: "+error.message);return}toast("Tipo de consulta excluído.");loadAppointmentTypes()});
@@ -1308,7 +1308,7 @@ async function ensureProfessionalOnboarding(user){
 let professionalProfileWorkflow={status:"draft",note:"",isPublic:false};
 function applyPlanAccess(){
  const completePages=["conversations","preConsultations","builder","channels"];
- document.querySelectorAll("[data-page]").forEach(button=>{button.classList.toggle("hidden",professionalPlan==="basic"&&completePages.includes(button.dataset.page))});
+ document.querySelectorAll("[data-page]").forEach(button=>{button.classList.toggle("hidden",professionalPlan==="basic"&&completePages.includes(button.dataset.page))});$("#agentNavGroup")?.classList.toggle("hidden",professionalPlan==="basic");
  if(professionalPlan==="basic"&&completePages.includes(state.page))state.page="overview";
 }
 function renderAccessError(message){

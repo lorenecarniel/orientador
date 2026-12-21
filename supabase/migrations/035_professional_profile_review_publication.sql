@@ -34,7 +34,7 @@ create table if not exists public.professional_profile_publications (
   instagram_url text,
   linkedin_url text,
   avatar_url text,
-  accepted_insurances jsonb not null default '[]'::jsonb,
+  accepted_insurances text[] not null default '{}',
   published_at timestamptz not null default now()
 );
 
@@ -61,7 +61,7 @@ returns table (
   phone text, city text, address text, location_url text, registration_number text,
   public_bio text, education text, experience text, public_email text,
   website_url text, instagram_url text, linkedin_url text, avatar_url text,
-  accepted_insurances jsonb, is_public boolean, approval_status text,
+  accepted_insurances text[], is_public boolean, approval_status text,
   onboarding_step text, profile_review_status text, profile_submitted_at timestamptz,
   profile_review_note text, created_at timestamptz
 )
@@ -128,7 +128,7 @@ begin
       p.id, p.full_name, p.professional_type, p.specialty, p.city, p.address,
       p.location_url, p.registration_number, p.public_bio, p.education, p.experience,
       p.public_email, p.website_url, p.instagram_url, p.linkedin_url, p.avatar_url,
-      coalesce(p.accepted_insurances,'[]'::jsonb), now()
+      coalesce(p.accepted_insurances,'{}'::text[]), now()
     )
     on conflict (professional_id) do update set
       full_name=excluded.full_name, professional_type=excluded.professional_type,

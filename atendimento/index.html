@@ -1293,14 +1293,23 @@ async function finishInitialSetup(){
 async function bootAuth(){
  $(".app").classList.add("auth-locked");
  if(!odSupabase){authNotice="Cliente Supabase indisponível. Confira a URL e a publishable key.";authNoticeError=true;authScreen();return;}
- const {data:{session},error}=await odSupabase.auth.getSession();
- if(error){authNotice="Falha ao verificar sessão: "+error.message;authNoticeError=true;authScreen();return;}
- if(session?.user){showPanel(session.user)}else{authMode="login";authScreen()}
+ const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+ const queryParams=new URLSearchParams(window.location.search);
+ let recoveryFlow=hashParams.get("type")==="recovery"||queryParams.get("type")==="recovery";
+ // Registra o listener antes de consultar a sessão para não perder PASSWORD_RECOVERY.
  odSupabase.auth.onAuthStateChange((event,session)=>{
-  if(event==="PASSWORD_RECOVERY"){currentUser=null;$(".app").classList.add("auth-locked");authMode="passwordReset";authNotice="";authScreen();return}
+  if(event==="PASSWORD_RECOVERY"){recoveryFlow=true;currentUser=null;$(".app").classList.add("auth-locked");authMode="passwordReset";authNotice="";authScreen();return}
+  if(recoveryFlow)return;
   if(session?.user){showPanel(session.user)}
   else if(event==="SIGNED_OUT"||event==="INITIAL_SESSION"){currentUser=null;$(".app").classList.add("auth-locked");authMode="login";authNotice="";authScreen()}
  });
+ const {data:{session},error}=await odSupabase.auth.getSession();
+ if(error){authNotice="Falha ao verificar sessão: "+error.message;authNoticeError=true;authScreen();return;}
+ if(recoveryFlow){
+  if(!session?.user){authNotice="O link de recuperação não foi validado. Solicite um novo e-mail e tente novamente.";authNoticeError=true;authMode="login";authScreen();return}
+  currentUser=session.user;authMode="passwordReset";authNotice="";authScreen();return;
+ }
+ if(session?.user){showPanel(session.user)}else{authMode="login";authScreen()}
 }
 
 bootAuth();

@@ -876,7 +876,7 @@ async function uploadProfessionalAvatar(){
  const avatarUrl=data.publicUrl+"?v="+Date.now();
  const {error:saveError}=await odSupabase.from("professional_profiles").upsert({id:currentUser.id,avatar_url:avatarUrl},{onConflict:"id"});
  if(saveError){showProfileFeedback("A foto foi enviada, mas não foi possível salvar o perfil: "+saveError.message,true);return}
- const preview=$("#profileAvatarPreview");if(preview)preview.innerHTML='<img src="'+attr(avatarUrl)+'" alt="Foto do profissional" style="width:100%;height:100%;object-fit:cover">';
+ const preview=$("#profileAvatarPreview");if(preview)preview.innerHTML='<img src="'+attr(avatarUrl)+'" alt="Foto do profissional" style="width:100%;height:100%;object-fit:cover">';const profilePreview=$("#profilePreviewAvatar");if(profilePreview)profilePreview.innerHTML=preview.innerHTML;
  updateHeaderAvatar(avatarUrl,$("#profileName").value||currentUser.email);
  showProfileFeedback("Foto de perfil atualizada. Ela também aparecerá no chat.");
  toast("Foto de perfil atualizada");
@@ -1203,7 +1203,7 @@ function renderInitialSetup(user,step=1){
  setupFields.forEach(id=>$("#"+id)?.addEventListener("input",()=>saveInitialSetupDraft(user)));
  document.querySelectorAll('input[name="setupWeekday"]').forEach(el=>el.addEventListener("change",()=>saveInitialSetupDraft(user)));
  const savedDraft=readInitialSetupDraft(user);if(step===2){document.querySelectorAll('input[name="setupWeekday"]').forEach(el=>el.checked=(savedDraft.setupWeekdays||[]).includes(Number(el.value)))}
- if(step===1)bindInitialProfilePreview();
+ if(step===1){bindInitialProfilePreview();["setupName","setupType","setupSpecialty","setupBio","setupEducation","setupExperience","setupCity","setupAddress","setupRegistration","setupInsurances"].forEach(id=>$("#"+id)?.dispatchEvent(new Event("input")))}
 }
 function bindInitialProfilePreview(){
  const pairs={setupName:"setupPreviewName",setupType:"setupPreviewRole",setupSpecialty:"setupPreviewSpecialty",setupBio:"setupPreviewBio",setupEducation:"setupPreviewEducation",setupExperience:"setupPreviewExperience"};

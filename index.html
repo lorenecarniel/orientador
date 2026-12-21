@@ -3010,10 +3010,11 @@ componentDidMount() {
     ].concat(s.answers.notes ? [{ icon: 'chat', label: 'Você contou', value: s.answers.notes }] : []);
 
     const modalities = ['Todas', 'Presencial', 'Online'];
-    const matched = this.PROS.filter(p => p.types.some(x => tri.professionalTypes.indexOf(x) >= 0));
+    // A vitrine pública lista todos os perfis aprovados. A triagem de dor
+    // não deve filtrar implicitamente os profissionais desta página.
     const norm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const term = norm((s.placeQuery || '').trim());
-    let pool = (matched.length ? matched : this.PROS).filter(p => s.modality === 'Todas' || p.modality.indexOf(s.modality) >= 0);
+    let pool = this.PROS.filter(p => s.modality === 'Todas' || p.modality.indexOf(s.modality) >= 0);
     if (s.city && s.city !== 'todas') pool = pool.filter(p => p.city === s.city);
     if (term) pool = pool.filter(p => norm(p.city + ' ' + p.state).indexOf(term) >= 0);
     if (s.specialty && s.specialty !== 'todas') pool = pool.filter(p => p.types.indexOf(s.specialty) >= 0);

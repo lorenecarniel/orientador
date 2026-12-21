@@ -163,3 +163,34 @@ grant execute on function public.admin_review_professional_profile(uuid,text,tex
 
 comment on table public.professional_profile_publications is
   'Snapshot público aprovado. Alterações em professional_profiles não são publicadas até aprovação administrativa.';
+
+-- Impede que o próprio profissional marque a conta como aprovada ou publique
+-- diretamente o perfil. O envio para análise (pending) continua permitido.
+create or replace function public.guard_professional_profile_review_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() = old.id and not public.has_platform_role('admin') then
+    new.approval_status := old.approval_status;
+    new.is_public := old.is_public;
+    new.reviewed_at := old.reviewed_at;
+    new.reviewed_by := old.reviewed_by;
+    new.profile_review_note := old.profile_review_note;
+    if new.profile_review_status = 'approved' then
+      new.profile_review_status := old.profile_review_status;
+    end if;
+    if new.profile_review_status not in ('draft','pending','changes_requested') then
+      new.profile_review_status := old.profile_review_status;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_professional_profile_review_fields on public.professional_profiles;
+create trigger guard_professional_profile_review_fields
+before update on public.professional_profiles
+for each row execute function public.guard_professional_profile_review_fields();

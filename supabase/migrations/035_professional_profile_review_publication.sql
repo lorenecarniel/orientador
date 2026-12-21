@@ -38,6 +38,22 @@ create table if not exists public.professional_profile_publications (
   published_at timestamptz not null default now()
 );
 
+-- Mantém os profissionais que já estavam publicados antes desta migração.
+insert into public.professional_profile_publications (
+  professional_id, full_name, professional_type, specialty, city, address,
+  location_url, registration_number, public_bio, education, experience,
+  public_email, website_url, instagram_url, linkedin_url, avatar_url,
+  accepted_insurances, published_at
+)
+select id, full_name, coalesce(professional_type,'Profissional da saúde'),
+  coalesce(specialty,'Atuação profissional'), city, address, location_url,
+  registration_number, public_bio, education, experience, public_email,
+  website_url, instagram_url, linkedin_url, avatar_url,
+  coalesce(accepted_insurances,'{}'::text[]), now()
+from public.professional_profiles
+where is_public=true
+on conflict (professional_id) do nothing;
+
 alter table public.professional_profile_publications enable row level security;
 drop policy if exists "Public can read published professional profiles" on public.professional_profile_publications;
 create policy "Public can read published professional profiles"

@@ -1094,24 +1094,20 @@ function showPanel(user){
 }
 async function ensureProfessionalOnboarding(user){
  if(!user||!odSupabase)return;
- const {data,error}=await odSupabase.from("professional_profiles").select("id,full_name,professional_type,specialty,phone,city,approval_status,onboarding_step,initial_setup_completed").eq("id",user.id).maybeSingle();
- if(error){console.warn("Não foi possível verificar onboarding:",error.message);renderAccessError("Não foi possível verificar seu cadastro. Atualize a página ou tente novamente.");return}
- if(data?.approval_status!=="approved"||data?.onboarding_step!=="completed"){
-  if(data&&data.onboarding_step==="review"){renderApprovalPending(data,user);return}
-  renderProfessionalOnboarding(data||{},user);return;
- }
- const {data:subscription,error:subscriptionError}=await odSupabase.from("professional_subscriptions").select("plan_key,status,payment_enabled,starts_at,ends_at,created_at").eq("professional_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ const {data:subscription,error:subscriptionError}=await odSupabase.from("professional_subscriptions").select("plan_key,status,payment_enabled,payment_status,starts_at,ends_at,created_at").eq("professional_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(subscriptionError){console.warn("Não foi possível verificar o plano:",subscriptionError.message);renderAccessError("Não foi possível validar sua assinatura. Tente novamente em instantes.");return}
  const now=Date.now(),starts=subscription?.starts_at?new Date(subscription.starts_at).getTime():0,ends=subscription?.ends_at?new Date(subscription.ends_at).getTime():Infinity;
- if(!subscription||subscription.status!=="active"||subscription.payment_enabled!==true||starts>now||ends<now||!["basic","complete"].includes(subscription.plan_key)){
+ if(!subscription||(subscription.payment_status!=="approved"&&!(subscription.status==="active"&&subscription.payment_enabled===true))||starts>now||ends<now||!["basic","complete"].includes(subscription.plan_key)){
   renderSubscriptionBlocked();return;
  }
  professionalPlan=subscription.plan_key;
- let setupDeferredThisSession=false;try{setupDeferredThisSession=sessionStorage.getItem("od_initial_setup_deferred_"+user.id)==="1"}catch(e){}
- if(data.initial_setup_completed!==true&&!setupDeferredThisSession){const {data:setupProfile,error:setupProfileError}=await odSupabase.from("professional_profiles").select("full_name,professional_type,specialty,phone,city,address,location_url,registration_number,public_bio,education,experience,public_email,website_url,instagram_url,linkedin_url,avatar_url,accepted_insurances").eq("id",user.id).maybeSingle();if(setupProfileError){renderAccessError("Não foi possível carregar seus dados para a configuração inicial.");return}initialSetupProfile=setupProfile||{};renderInitialSetup(user,1);return;}
+ const {data:profileData,error:profileError}=await odSupabase.from("professional_profiles").select("id,profile_review_status,profile_review_note,is_public,full_name,professional_type,specialty,phone,city").eq("id",user.id).maybeSingle();
+ if(profileError){renderAccessError("Não foi possível carregar o status do perfil profissional.");return}
+ professionalProfileWorkflow={status:profileData?.profile_review_status||"draft",note:profileData?.profile_review_note||"",isPublic:!!profileData?.is_public};
  applyPlanAccess();
  $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();refreshHeaderNotifications();
 }
+let professionalProfileWorkflow={status:"draft",note:"",isPublic:false};
 function applyPlanAccess(){
  const completePages=["conversations","preConsultations","builder","channels"];
  document.querySelectorAll("[data-page]").forEach(button=>{button.classList.toggle("hidden",professionalPlan==="basic"&&completePages.includes(button.dataset.page))});
@@ -1125,7 +1121,7 @@ function renderAccessError(message){
 }
 function renderSubscriptionBlocked(){
  $(".app").classList.add("auth-locked");
- $("#authRoot").innerHTML='<section class="onboarding-screen"><div class="onboarding-card"><div class="eyebrow">ASSINATURA NÃO ATIVA</div><h1>Seu acesso está aguardando a ativação do plano</h1><p>Seu cadastro profissional foi aprovado, mas não encontramos uma assinatura ativa e válida vinculada à sua conta. Assim que a contratação for confirmada, seu painel será liberado.</p><button class="btn primary" id="retryAccess">Verificar assinatura</button><button class="btn" id="accessLogout" style="margin-left:8px">Sair da conta</button></div></section>';
+ $("#authRoot").innerHTML='<section class="onboarding-screen"><div class="onboarding-card"><div class="eyebrow">PAGAMENTO PENDENTE</div><h1>Estamos aguardando a confirmação do pagamento</h1><p>Assim que o Mercado Pago confirmar o pagamento do seu plano, seu painel será liberado para uso. O perfil profissional poderá ser preenchido depois e passará por análise antes de aparecer no site.</p><button class="btn primary" id="retryAccess">Verificar assinatura</button><button class="btn" id="accessLogout" style="margin-left:8px">Sair da conta</button></div></section>';
  $("#retryAccess").onclick=()=>ensureProfessionalOnboarding(currentUser);
  $("#accessLogout").onclick=async()=>{const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message)};
 }

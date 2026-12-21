@@ -349,9 +349,10 @@ function templatesPage(){
  if(routes.length>2)state.edges=state.edges.filter(e=>e.source!==node.id||routes.indexOf(e)<2);
 }
 
-function builderPage(){function agentTabsMarkup(active){return '<div class="agent-tabs" role="tablist" aria-label="Agente Virtual"><button type="button" class="'+(active==="builder"?"active":"")+'" data-agent-tab="builder">Fluxo de atendimento</button><button type="button" class="'+(active==="channels"?"active":"")+'" data-agent-tab="channels">Canais</button></div>'}
+function agentTabsMarkup(active){return '<div class="agent-tabs" role="tablist" aria-label="Agente Virtual"><button type="button" class="'+(active==="builder"?"active":"")+'" data-agent-tab="builder">Fluxo de atendimento</button><button type="button" class="'+(active==="channels"?"active":"")+'" data-agent-tab="channels">Canais</button></div>'}
 function agentIntroMarkup(){return '<div class="agent-intro-backdrop hidden" id="agentIntroModal"><section class="agent-intro-card" role="dialog" aria-modal="true" aria-labelledby="agentIntroTitle"><div class="eyebrow">PRIMEIROS PASSOS · AGENTE VIRTUAL</div><h2 id="agentIntroTitle" style="font-size:23px;color:#123d59;margin:8px 0">Vamos configurar seu atendimento?</h2><p class="sub">O Agente Virtual funciona em duas partes: primeiro você monta a conversa; depois escolhe onde ela será utilizada.</p><div class="agent-intro-grid"><article class="agent-intro-step"><span>01 · CONSTRUIR</span><b>Monte o fluxo</b><p>Adicione blocos, escreva mensagens, crie perguntas e conecte as opções na ordem desejada.</p></article><article class="agent-intro-step"><span>02 · TESTAR</span><b>Simule a conversa</b><p>Use o botão Testar para percorrer as respostas e conferir se tudo funciona.</p></article><article class="agent-intro-step"><span>03 · CONECTAR</span><b>Ative nos canais</b><p>Na aba Canais, copie o código do chat do site e configure os pontos de contato.</p></article></div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="agentIntroClose">Entendi</button><button class="btn primary" type="button" id="agentIntroStart">Começar a configurar</button></div></section></div>'}
 
+function builderPage(){
  let n=state.nodes.find(x=>x.id===state.selected)||state.nodes[0];
  conditionDefaults(n);
  const routes=(state.edges||[]).filter(e=>e.source===n?.id);

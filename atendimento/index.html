@@ -1255,7 +1255,7 @@ async function ensureProfessionalOnboarding(user){
   renderSubscriptionBlocked();return;
  }
  if(subscription.payment_status!=="approved"&&!(subscription.status==="active"&&subscription.payment_enabled===true)){
-  if(subscription.status==="pending_activation"&&(!subscription.payment_preference_id||subscription.payment_status==="not_started")){
+  if(subscription.status==="pending_activation"){
    try{await resumeProfessionalCheckout(user,subscription);return}catch(err){console.error("Falha ao retomar checkout:",err);renderSubscriptionBlocked(err.message||"Não foi possível abrir o pagamento. Tente novamente.",subscription);return}
   }
   renderSubscriptionBlocked("",subscription);return;

@@ -1092,14 +1092,14 @@ async function submitAuth(e){
    if(error)throw error;
    if(!data.session){authNotice="Cadastro recebido! Verifique sua caixa de entrada para confirmar o e-mail e depois faça login.";authNoticeError=false;authMode="login";authScreen();}
   }else if(authMode==="recovery"){
-   const {error}=await odSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+   const {error}=await odSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname+"?flow=password-reset"});
    if(error)throw error;authNotice="Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir a senha.";authNoticeError=false;authScreen();
   }else if(authMode==="passwordReset"){
    const nextPassword=$("#newPassword").value,confirmPassword=$("#confirmPassword").value;
    if(nextPassword.length<8)throw new Error("A nova senha precisa ter pelo menos 8 caracteres.");
    if(nextPassword!==confirmPassword)throw new Error("As senhas não coincidem. Confira os dois campos.");
    const {error}=await odSupabase.auth.updateUser({password:nextPassword});if(error)throw error;
-   authMode="login";authNotice="Senha alterada com sucesso! Agora você pode entrar com sua nova senha.";authNoticeError=false;authScreen();
+   authMode="login";try{window.history.replaceState({},document.title,window.location.origin+window.location.pathname)}catch(e){}authNotice="Senha alterada com sucesso! Agora você pode entrar com sua nova senha.";authNoticeError=false;authScreen();
   }
  }catch(err){authNotice=err.message||"Não foi possível concluir. Tente novamente.";authNoticeError=true;authScreen();}
 }
@@ -1295,7 +1295,7 @@ async function bootAuth(){
  if(!odSupabase){authNotice="Cliente Supabase indisponível. Confira a URL e a publishable key.";authNoticeError=true;authScreen();return;}
  const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
  const queryParams=new URLSearchParams(window.location.search);
- let recoveryFlow=hashParams.get("type")==="recovery"||queryParams.get("type")==="recovery";
+ let recoveryFlow=hashParams.get("type")==="recovery"||queryParams.get("type")==="recovery"||queryParams.get("flow")==="password-reset";
  // Registra o listener antes de consultar a sessão para não perder PASSWORD_RECOVERY.
  odSupabase.auth.onAuthStateChange((event,session)=>{
   if(event==="PASSWORD_RECOVERY"){recoveryFlow=true;currentUser=null;$(".app").classList.add("auth-locked");authMode="passwordReset";authNotice="";authScreen();return}

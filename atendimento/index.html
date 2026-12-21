@@ -1069,9 +1069,9 @@ function authScreen(){
   $("#continuePlan").onclick=()=>{localStorage.setItem("od_selected_plan",JSON.stringify({plan:selectedPlan,period:selectedPeriod}));authMode="signup";authNotice="";authScreen()};
   return;
  }
- const titles={login:["Acesse seu painel","Entre com o e-mail e a senha da sua conta profissional."],signup:["Crie sua conta","Cadastre-se para começar a organizar seu atendimento no OrientaDor."],recovery:["Recuperar senha","Informe seu e-mail para receber as instruções de redefinição."]};
+ const titles={login:["Acesse seu painel","Entre com o e-mail e a senha da sua conta profissional."],signup:["Crie sua conta","Cadastre-se para começar a organizar seu atendimento no OrientaDor."],recovery:["Recuperar senha","Informe seu e-mail para receber as instruções de redefinição."],passwordReset:["Crie uma nova senha","Escolha e confirme uma nova senha para sua conta."]};
  const [title,desc]=titles[authMode];
- $("#authRoot").innerHTML='<section class="authscreen"><aside class="authvisual"><div class="authbrand"><div class="authbrandmark">O</div><strong>OrientaDor</strong></div><div class="authcopy"><div class="eyebrow">ÁREA DO PROFISSIONAL</div><h1>Seu atendimento, mais organizado e conectado.</h1><p>Gerencie sua presença profissional e prepare uma experiência de atendimento acolhedora para seus pacientes.</p></div><div class="authfoot">OrientaDor · Plataforma de saúde</div></aside><div class="authformwrap"><div class="authform">'+(authMode!=="login"?'<button class="authback" id="authBack">← Voltar</button>':'')+'<h2>'+title+'</h2><p class="intro">'+desc+'</p>'+(authMode==="signup"?'<div class="selected-plan-summary">Plano escolhido: <strong>'+(selectedPlan==="basic"?"Básico":"Completo")+'</strong> · '+(selectedPeriod==="monthly"?"Mensal":"Anual")+' <button type="button" id="changePlan">Alterar</button></div>':'')+'<form id="authForm">'+(authMode==="signup"?'<div class="field"><label>Nome completo</label><input id="authName" autocomplete="name" required placeholder="Seu nome"></div>':'')+'<div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>'+(authMode!=="recovery"?'<div class="field"><label>Senha</label><input id="authPassword" type="password" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'" minlength="8" required placeholder="Mínimo de 8 caracteres"></div>':'')+(authNotice?'<div class="authmessage '+(authNoticeError?'error':'')+'">'+esc(authNotice)+'</div>':'')+'<button class="btn primary authsubmit" type="submit">'+(authMode==="login"?"Entrar":authMode==="signup"?"Criar conta":"Enviar instruções")+'</button></form>'+(authMode==="login"?'<div class="authswitch"><button id="forgotBtn">Esqueci minha senha</button><br><br>Ainda não tem conta? <button id="signupBtn">Criar cadastro</button></div>':authMode==="signup"?'<div class="authswitch">Já tem uma conta? <button id="loginBtn">Entrar</button></div>':'<div class="authswitch"><button id="loginBtn">Voltar para o login</button></div>')+'<p class="authhint">Se a confirmação de e-mail estiver habilitada no Supabase, será necessário confirmar seu endereço antes do primeiro acesso.</p></div></div></section>';
+ $("#authRoot").innerHTML='<section class="authscreen"><aside class="authvisual"><div class="authbrand"><div class="authbrandmark">O</div><strong>OrientaDor</strong></div><div class="authcopy"><div class="eyebrow">ÁREA DO PROFISSIONAL</div><h1>Seu atendimento, mais organizado e conectado.</h1><p>Gerencie sua presença profissional e prepare uma experiência de atendimento acolhedora para seus pacientes.</p></div><div class="authfoot">OrientaDor · Plataforma de saúde</div></aside><div class="authformwrap"><div class="authform">'+(authMode!=="login"?'<button class="authback" id="authBack">← Voltar</button>':'')+'<h2>'+title+'</h2><p class="intro">'+desc+'</p>'+(authMode==="signup"?'<div class="selected-plan-summary">Plano escolhido: <strong>'+(selectedPlan==="basic"?"Básico":"Completo")+'</strong> · '+(selectedPeriod==="monthly"?"Mensal":"Anual")+' <button type="button" id="changePlan">Alterar</button></div>':'')+'<form id="authForm">'+(authMode==="signup"?'<div class="field"><label>Nome completo</label><input id="authName" autocomplete="name" required placeholder="Seu nome"></div>':'')+(authMode!=="passwordReset"?'<div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>':'')+(authMode==="passwordReset"?'<div class="field"><label>Nova senha</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"></div><div class="field"><label>Confirme a nova senha</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Digite novamente a senha"></div>':authMode!=="recovery"?'<div class="field"><label>Senha</label><input id="authPassword" type="password" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'" minlength="8" required placeholder="Mínimo de 8 caracteres"></div>':'')+(authNotice?'<div class="authmessage '+(authNoticeError?'error':'')+'">'+esc(authNotice)+'</div>':'')+'<button class="btn primary authsubmit" type="submit">'+(authMode==="login"?"Entrar":authMode==="signup"?"Criar conta":"Enviar instruções")+'</button></form>'+(authMode==="login"?'<div class="authswitch"><button id="forgotBtn">Esqueci minha senha</button><br><br>Ainda não tem conta? <button id="signupBtn">Criar cadastro</button></div>':authMode==="signup"?'<div class="authswitch">Já tem uma conta? <button id="loginBtn">Entrar</button></div>':'<div class="authswitch"><button id="loginBtn">Voltar para o login</button></div>')+'<p class="authhint">Se a confirmação de e-mail estiver habilitada no Supabase, será necessário confirmar seu endereço antes do primeiro acesso.</p></div></div></section>';
  $("#authForm").onsubmit=submitAuth;
  if($("#signupBtn"))$("#signupBtn").onclick=()=>{authMode="plans";authNotice="";authScreen()};
  if($("#changePlan"))$("#changePlan").onclick=()=>{authMode="plans";authScreen()};
@@ -1080,7 +1080,7 @@ function authScreen(){
  if($("#authBack"))$("#authBack").onclick=()=>{authMode=authMode==="signup"?"plans":"login";authNotice="";authScreen()};
 }
 async function submitAuth(e){
- e.preventDefault();const email=$("#authEmail").value.trim(),password=$("#authPassword")?.value;
+ e.preventDefault();const email=$("#authEmail")?.value.trim()||"",password=$("#authPassword")?.value;
  const submit=$("#authForm button[type=submit]");submit.disabled=true;submit.textContent="Aguarde...";
  try{
   if(!odSupabase)throw new Error("Não foi possível inicializar o Supabase. Verifique a configuração do projeto.");
@@ -1091,9 +1091,15 @@ async function submitAuth(e){
    const {data,error}=await odSupabase.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin+window.location.pathname}});
    if(error)throw error;
    if(!data.session){authNotice="Cadastro recebido! Verifique sua caixa de entrada para confirmar o e-mail e depois faça login.";authNoticeError=false;authMode="login";authScreen();}
-  }else{
+  }else if(authMode==="recovery"){
    const {error}=await odSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
    if(error)throw error;authNotice="Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir a senha.";authNoticeError=false;authScreen();
+  }else if(authMode==="passwordReset"){
+   const nextPassword=$("#newPassword").value,confirmPassword=$("#confirmPassword").value;
+   if(nextPassword.length<8)throw new Error("A nova senha precisa ter pelo menos 8 caracteres.");
+   if(nextPassword!==confirmPassword)throw new Error("As senhas não coincidem. Confira os dois campos.");
+   const {error}=await odSupabase.auth.updateUser({password:nextPassword});if(error)throw error;
+   authMode="login";authNotice="Senha alterada com sucesso! Agora você pode entrar com sua nova senha.";authNoticeError=false;authScreen();
   }
  }catch(err){authNotice=err.message||"Não foi possível concluir. Tente novamente.";authNoticeError=true;authScreen();}
 }
@@ -1291,6 +1297,7 @@ async function bootAuth(){
  if(error){authNotice="Falha ao verificar sessão: "+error.message;authNoticeError=true;authScreen();return;}
  if(session?.user){showPanel(session.user)}else{authMode="login";authScreen()}
  odSupabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){currentUser=null;$(".app").classList.add("auth-locked");authMode="passwordReset";authNotice="";authScreen();return}
   if(session?.user){showPanel(session.user)}
   else if(event==="SIGNED_OUT"||event==="INITIAL_SESSION"){currentUser=null;$(".app").classList.add("auth-locked");authMode="login";authNotice="";authScreen()}
  });

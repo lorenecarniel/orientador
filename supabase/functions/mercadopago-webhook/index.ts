@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     if (!subscriptionId) return json({ received: true, ignored: "missing_reference" });
 
     const { data: subscription, error } = await admin.from("professional_subscriptions")
-      .select("id,professional_id,plan_key,billing_period,payment_amount_cents,payment_currency,payment_status")
+      .select("id,professional_id,plan_key,billing_period,payment_amount_cents,payment_currency,payment_status,starts_at,ends_at,status")
       .eq("id", subscriptionId).maybeSingle();
     if (error || !subscription) return json({ error: "Assinatura vinculada não encontrada." }, 404);
 
@@ -75,7 +75,17 @@ Deno.serve(async (req) => {
       payment_currency: "BRL",
       payment_updated_at: new Date().toISOString(),
     };
-    if (paymentStatus === "approved") patch.paid_at = payment.date_approved || new Date().toISOString();
+    if (paymentStatus === "approved") {
+      const paidAt = payment.date_approved || new Date().toISOString();
+      const periodEnd = new Date(paidAt);
+      if (subscription.billing_period === "annual") periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+      else periodEnd.setMonth(periodEnd.getMonth() + 1);
+      patch.paid_at = paidAt;
+      patch.status = "active";
+      patch.payment_enabled = true;
+      patch.starts_at = subscription.starts_at || paidAt;
+      patch.ends_at = subscription.ends_at || periodEnd.toISOString();
+    }
     const { error: updateError } = await admin.from("professional_subscriptions").update(patch).eq("id", subscription.id);
     if (updateError) throw updateError;
     return json({ received: true });

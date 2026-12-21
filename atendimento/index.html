@@ -855,14 +855,22 @@ function updateHeaderAvatar(url,name){
  if(url)avatar.innerHTML='<img src="'+attr(url)+'" alt="Foto do perfil">';
  else avatar.textContent=String(name||"OD").slice(0,2).toUpperCase();
 }
+async function normalizeProfessionalAvatar(file){
+ const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+ const side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2;
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=512;
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,sx,sy,side,side,0,0,512,512);bitmap.close?.();
+ const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Não foi possível preparar a imagem.")),"image/jpeg",.9));
+ return new File([blob],"avatar.jpg",{type:"image/jpeg"});
+}
 async function uploadProfessionalAvatar(){
  const file=$("#profileAvatarFile")?.files?.[0];if(!file)return;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showProfileFeedback("Escolha uma imagem JPG, PNG ou WebP.",true);return}
  if(file.size>5*1024*1024){showProfileFeedback("A imagem deve ter no máximo 5 MB.",true);return}
- const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
- const path=currentUser.id+"/avatar."+ext;
- showProfileFeedback("Enviando foto...");
- const {error:uploadError}=await odSupabase.storage.from("professional-avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+ const normalized=await normalizeProfessionalAvatar(file);
+ const path=currentUser.id+"/avatar.jpg";
+ showProfileFeedback("Preparando e enviando foto...");
+ const {error:uploadError}=await odSupabase.storage.from("professional-avatars").upload(path,normalized,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});
  if(uploadError){showProfileFeedback("Não foi possível enviar a foto: "+uploadError.message,true);return}
  const {data}=odSupabase.storage.from("professional-avatars").getPublicUrl(path);
  const avatarUrl=data.publicUrl+"?v="+Date.now();
@@ -1195,7 +1203,7 @@ async function saveInitialSetupStep(user,step){
    const profile={id:user.id,full_name:name,professional_type:professionalType,specialty,registration_number:$("#setupRegistration").value.trim()||null,phone:$("#setupPhone").value.trim()||null,city:$("#setupCity").value.trim()||null,address:$("#setupAddress").value.trim()||null,location_url:$("#setupLocation").value.trim()||null,public_email:$("#setupPublicEmail").value.trim()||null,website_url:$("#setupWebsite").value.trim()||null,instagram_url:$("#setupInstagram").value.trim()||null,linkedin_url:$("#setupLinkedin").value.trim()||null,public_bio:$("#setupBio").value.trim()||null,education:$("#setupEducation").value.trim()||null,experience:$("#setupExperience").value.trim()||null,accepted_insurances:$("#setupInsurances").value.split(",").map(x=>x.trim()).filter(Boolean)};
    const {error}=await odSupabase.from("professional_profiles").upsert(profile,{onConflict:"id"});if(error)throw error;
    const {error:authUpdateError}=await odSupabase.auth.updateUser({data:{full_name:name}});if(authUpdateError)throw authUpdateError;
-   if(initialSetupAvatarFile){const ext=initialSetupAvatarFile.type==="image/png"?"png":initialSetupAvatarFile.type==="image/webp"?"webp":"jpg",path=user.id+"/avatar."+ext;const {error}=await odSupabase.storage.from("professional-avatars").upload(path,initialSetupAvatarFile,{upsert:true,contentType:initialSetupAvatarFile.type,cacheControl:"3600"});if(error)throw error;const {data}=odSupabase.storage.from("professional-avatars").getPublicUrl(path);const avatarUrl=data.publicUrl+"?v="+Date.now();const {error:saveError}=await odSupabase.from("professional_profiles").upsert({id:user.id,avatar_url:avatarUrl},{onConflict:"id"});if(saveError)throw saveError;initialSetupProfile.avatar_url=avatarUrl;initialSetupAvatarFile=null}
+   if(initialSetupAvatarFile){const normalizedAvatar=await normalizeProfessionalAvatar(initialSetupAvatarFile),path=user.id+"/avatar.jpg";const {error}=await odSupabase.storage.from("professional-avatars").upload(path,normalizedAvatar,{upsert:true,contentType:"image/jpeg",cacheControl:"3600"});if(error)throw error;const {data}=odSupabase.storage.from("professional-avatars").getPublicUrl(path);const avatarUrl=data.publicUrl+"?v="+Date.now();const {error:saveError}=await odSupabase.from("professional_profiles").upsert({id:user.id,avatar_url:avatarUrl},{onConflict:"id"});if(saveError)throw saveError;initialSetupProfile.avatar_url=avatarUrl;initialSetupAvatarFile=null}
    initialSetupProfile={...initialSetupProfile,...profile};
   } else if(step===2){
    const typeName=$("#setupAppointmentName").value.trim();

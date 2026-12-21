@@ -1126,7 +1126,7 @@ async function ensureProfessionalOnboarding(user){
   if(!promptSeen){state.page="profile";try{localStorage.setItem("od_profile_prompt_seen_"+user.id,"1")}catch(e){}}
  }
  applyPlanAccess();
- $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();refreshHeaderNotifications();
+ $(".app").classList.remove("auth-locked");$("#authRoot").innerHTML="";render();if(state.page==="profile")loadProfessionalProfile();refreshHeaderNotifications();
 }
 let professionalProfileWorkflow={status:"draft",note:"",isPublic:false};
 function applyPlanAccess(){

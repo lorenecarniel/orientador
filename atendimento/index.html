@@ -867,7 +867,7 @@ async function loadProfessionalProfile(){
  const {data,error}=await odSupabase.from("professional_profiles").select("full_name,professional_type,specialty,phone,city,address,location_url,registration_number,public_bio,education,experience,public_email,website_url,instagram_url,linkedin_url,avatar_url,accepted_insurances,profile_review_status,profile_review_note,is_public").eq("id",currentUser.id).maybeSingle();
  if(error){showProfileFeedback("Não foi possível carregar o perfil. Verifique se executou a migration 002 no Supabase. Detalhe: "+error.message,true);return}
  const v=data||{};
- professionalProfileWorkflow={status:v.profile_review_status||"draft",note:v.profile_review_note||"",isPublic:!!v.is_public};
+ professionalProfileWorkflow={status:v.profile_review_status||"draft",note:v.profile_review_note||"",isPublic:!!v.is_public,fullName:v.full_name||currentUser.user_metadata?.full_name||currentUser.email,professionalType:v.professional_type||"",specialty:v.specialty||"",avatarUrl:v.avatar_url||""};
  $("#profileName").value=v.full_name||currentUser.user_metadata?.full_name||"";
  $("#profileType").value=v.professional_type||"";
  $("#profileSpecialty").value=v.specialty||"";
@@ -940,7 +940,7 @@ async function saveProfessionalProfile(){
   if(error)throw error;
   const {error:authError}=await odSupabase.auth.updateUser({data:{full_name:profile.full_name}});if(authError)throw authError;
   try{localStorage.removeItem(profileDraftKey())}catch(e){}
-  professionalProfileWorkflow={status:"pending",note:"",isPublic:!!professionalProfileWorkflow.isPublic};
+  professionalProfileWorkflow={...professionalProfileWorkflow,status:"pending",note:"",isPublic:!!professionalProfileWorkflow.isPublic,fullName:profile.full_name,professionalType:profile.professional_type,specialty:profile.specialty,avatarUrl:profile.avatar_url||professionalProfileWorkflow.avatarUrl||""};
   showProfileFeedback("Perfil enviado para análise administrativa. A versão pública atual permanece no ar até a aprovação.");
   toast("Perfil enviado para aprovação");
   refreshProfileStatusUI();

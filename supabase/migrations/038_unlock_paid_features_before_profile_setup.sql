@@ -20,7 +20,6 @@ as $$
       where s.professional_id = (select auth.uid())
         and s.status = 'active'
         and s.payment_enabled = true
-        and s.payment_status = 'approved'
         and (s.starts_at is null or s.starts_at <= now())
         and (s.ends_at is null or s.ends_at > now())
         and (

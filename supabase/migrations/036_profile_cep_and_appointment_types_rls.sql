@@ -19,3 +19,16 @@ with check (professional_id = auth.uid());
 
 comment on column public.professional_profiles.postal_code
 is 'CEP do endereço profissional, armazenado somente com dígitos.';
+
+-- A disponibilidade também faz parte da agenda disponível em todos os planos.
+alter table public.professional_availability enable row level security;
+
+drop policy if exists "plan access: professional availability" on public.professional_availability;
+drop policy if exists "professionals manage own availability" on public.professional_availability;
+
+create policy "professionals manage own availability"
+on public.professional_availability
+for all
+to authenticated
+using (professional_id = auth.uid())
+with check (professional_id = auth.uid());

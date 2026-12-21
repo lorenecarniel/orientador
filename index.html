@@ -1994,18 +1994,10 @@ class Component extends DCLogic {
     p8: 'Rua da Bahia, 1148 – Lourdes, Belo Horizonte – MG'
   };
   proAddress(p) { return p.address || this.PRO_ADDR[p.id] || [p.city, p.state].filter(Boolean).join(' – ') || 'Localização não informada'; }
-  /* DADOS MOCK — convênios fictícios para demonstração */
-  PRO_INS = {
-    p1: { particular: true, plans: ['Unimed', 'Bradesco Saúde', 'SulAmérica'] },
-    p2: { particular: true, plans: ['Amil', 'Porto Saúde'] },
-    p3: { particular: true, plans: [] },
-    p4: { particular: true, plans: ['Unimed'] },
-    p5: { particular: true, plans: ['SulAmérica', 'Bradesco Saúde', 'Amil', 'NotreDame'] },
-    p6: { particular: false, plans: ['Unimed', 'Hapvida'] },
-    p7: { particular: true, plans: [] },
-    p8: { particular: true, plans: ['Porto Saúde', 'Unimed'] }
-  };
-  proIns(p) { return this.PRO_INS[p.id] || { particular: true, plans: [] }; }
+  proIns(p) {
+    const plans = Array.isArray(p.accepted_insurances) ? p.accepted_insurances.filter(Boolean) : [];
+    return { particular: plans.length === 0, plans };
+  }
   proInsSummary(p) {
     const i = this.proIns(p), n = i.plans.length;
     if (!n) return 'Somente particular';

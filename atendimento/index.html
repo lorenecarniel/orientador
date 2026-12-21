@@ -185,6 +185,17 @@ body{background:linear-gradient(135deg,#f5f9fd 0%,#eef5fa 100%)}
 .agenda-types-panel #appointmentTypesList table.table td{white-space:nowrap}
 .agenda-types-panel #appointmentTypesList table.table th:first-child,
 .agenda-types-panel #appointmentTypesList table.table td:first-child{min-width:180px}
+
+/* Padronização visual do painel profissional — revisão de usabilidade */
+:root{--navy:#073957;--green:#087f78;--mint:#eaf5f4;--bg:#f3f7fb;--ink:#183746;--muted:#6f808b;--line:#dfe8ee;--shadow:0 8px 24px rgba(7,57,87,.06)}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#073957;border-right:0;color:#fff}.sidebar .brand strong,.sidebar .brand small{color:#fff}.sidebar .navlabel,.sidebar .agent-nav-title{color:#9fc0d1}.sidebar .nav button,.sidebar .agent-nav-sub{color:#d7e7ef}.sidebar .nav button.active,.sidebar .nav button:hover,.sidebar .agent-nav-sub.active{background:#125879;color:#fff;border-left-color:#35b7a2}.sidebar .sidebottom{border-color:#ffffff2b;background:#ffffff08}.sidebar .sidebottom b,.sidebar .sidebottom span{color:#d7e7ef}
+.topbar{height:64px;padding:0 clamp(16px,2.2vw,32px)}.content{padding:clamp(18px,2.2vw,32px);max-width:1600px}.heading{align-items:center;margin-bottom:22px}.heading h1{font-size:clamp(24px,2vw,30px);letter-spacing:-.035em}.heading p{font-size:13px}
+.panel,.card,.template,.toolbox,.properties{border-color:var(--line);border-radius:16px;box-shadow:var(--shadow)}.panel{padding:22px}.btn{min-height:40px;border-radius:10px;transition:background .18s,border-color .18s,transform .18s}.btn:hover{transform:translateY(-1px);border-color:#b8ccd8}.btn.primary{background:var(--navy);border-color:var(--navy)}.btn.primary:hover{background:#0b5278}.field input:focus,.field textarea:focus,.field select:focus,input:focus,textarea:focus,select:focus{outline:3px solid #0b8c801c;border-color:var(--green)}
+.patient-search-panel{margin-bottom:16px}.patient-search-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.patient-search-head h3,.patient-list-head h3{margin:0 0 5px}.patient-search-head .sub,.patient-list-head .sub{margin:0}.patient-list-panel{min-height:210px}.patient-list{display:grid;gap:10px;margin-top:16px}.patient-row{display:grid;grid-template-columns:48px minmax(150px,1fr) minmax(150px,1fr) auto;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff;transition:border-color .18s,box-shadow .18s}.patient-row:hover{border-color:#bfd3df;box-shadow:0 5px 16px #0739570d}.patient-avatar{width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:17px;font-weight:800}.patient-row-main{display:grid;gap:4px}.patient-row-main b{font-size:13px;color:var(--navy)}.patient-row-main small,.patient-row-email{font-size:12px;color:var(--muted)}.patient-open-btn{white-space:nowrap}.patient-dialog{width:min(620px,100%)}.patient-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}.pill{background:#eaf3f8;color:var(--navy)}
+@media(max-width:900px){.patient-row{grid-template-columns:44px minmax(0,1fr) auto}.patient-row-email{display:none}.content{padding:18px}}
+@media(max-width:600px){.heading{align-items:stretch;flex-direction:column}.heading>.btn{width:100%}.patient-row{grid-template-columns:40px minmax(0,1fr)}.patient-open-btn{grid-column:2;justify-self:start}.patient-search-head{align-items:center}.panel{padding:16px}}
 </style></head>
 <body>
 <div class="app">
@@ -1133,9 +1144,10 @@ async function updatePreConsultationStatus(id,status){
 let patientsCache=[];
 let selectedPatientId=null;
 function patientsPage(){
- return heading("CADASTRO E PRONTUÁRIO","Pacientes","Consulte e pesquise os pacientes vinculados à sua conta profissional.")+
- '<section class="panel patient-search-panel"><div class="field" style="margin:0"><label for="patientSearch">Buscar paciente</label><input id="patientSearch" placeholder="Nome, telefone ou e-mail..."></div></section>'+
- '<section class="panel patient-list-panel"><div class="patient-list-head"><div><h3>Pacientes cadastrados</h3><p class="sub">Acesse os dados básicos e o histórico de cada paciente</p></div><span class="pill" id="patientsCount">0 pacientes</span></div><div id="patientsList" class="patient-list"><div class="empty">Carregando pacientes...</div></div></section>';
+ return heading("CADASTRO E PRONTUÁRIO","Pacientes","Organize seus pacientes e acesse rapidamente os prontuários.",'<button class="btn primary" type="button" id="newPatientBtn">＋ Novo paciente</button>')+
+ '<section class="panel patient-search-panel"><div class="patient-search-head"><div><h3>Encontre um paciente</h3><p class="sub">Pesquise por nome, telefone ou e-mail.</p></div><span class="pill" id="patientsCount">0 pacientes</span></div><div class="field" style="margin:0"><label for="patientSearch">Buscar paciente</label><input id="patientSearch" type="search" placeholder="Digite o nome, telefone ou e-mail..."></div></section>'+
+ '<section class="panel patient-list-panel"><div class="patient-list-head"><div><h3>Seus pacientes</h3><p class="sub">Dados cadastrais e histórico de atendimentos em um só lugar.</p></div></div><div id="patientsList" class="patient-list"><div class="empty">Carregando pacientes...</div></div></section>'+
+ '<div class="template-preview hidden" id="newPatientModal"><section class="template-dialog patient-dialog" role="dialog" aria-modal="true" aria-labelledby="newPatientTitle"><div class="template-dialog-head"><div><div class="eyebrow">CADASTRO</div><h2 id="newPatientTitle">Adicionar paciente</h2><p class="sub">Preencha os dados básicos. Você poderá complementar o prontuário depois.</p></div><button class="btn" type="button" id="closeNewPatient">Fechar</button></div><form id="newPatientForm"><div class="onboarding-grid"><div class="field"><label for="newPatientName">Nome completo *</label><input id="newPatientName" autocomplete="name" required maxlength="160" placeholder="Nome do paciente"></div><div class="field"><label for="newPatientPhone">Telefone / WhatsApp</label><input id="newPatientPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"></div><div class="field"><label for="newPatientEmail">E-mail</label><input id="newPatientEmail" type="email" autocomplete="email" placeholder="paciente@email.com"></div><div class="field"><label for="newPatientBirth">Data de nascimento</label><input id="newPatientBirth" type="date"></div></div><div class="field"><label for="newPatientNotes">Observações iniciais</label><textarea id="newPatientNotes" rows="3" placeholder="Informações importantes para o primeiro atendimento (opcional)."></textarea></div><div class="patient-form-actions"><button class="btn" type="button" id="cancelNewPatient">Cancelar</button><button class="btn primary" type="submit" id="saveNewPatient">Salvar paciente</button></div></form></section></div>';
 }
 async function loadPatients(){
  if(!currentUser||!odSupabase)return;
@@ -1154,6 +1166,22 @@ function renderPatientsList(){
 }
 function bindPatientsPage(){
  $("#patientSearch")?.addEventListener("input",renderPatientsList);
+ const modal=$("#newPatientModal"),form=$("#newPatientForm");
+ const close=()=>modal?.classList.add("hidden");
+ $("#newPatientBtn")?.addEventListener("click",()=>{modal?.classList.remove("hidden");$("#newPatientName")?.focus()});
+ $("#closeNewPatient")?.addEventListener("click",close);
+ $("#cancelNewPatient")?.addEventListener("click",close);
+ modal?.addEventListener("click",e=>{if(e.target===modal)close()});
+ form?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=$("#saveNewPatient"),name=$("#newPatientName")?.value.trim();
+  if(!name){$("#newPatientName")?.focus();return}
+  button.disabled=true;button.textContent="Salvando...";
+  const payload={professional_id:currentUser.id,full_name:name,phone:$("#newPatientPhone")?.value.trim()||null,email:$("#newPatientEmail")?.value.trim()||null,birth_date:$("#newPatientBirth")?.value||null,notes:$("#newPatientNotes")?.value.trim()||null};
+  const {error}=await odSupabase.from("patients").insert(payload);
+  if(error){toast("Não foi possível cadastrar o paciente: "+error.message);button.disabled=false;button.textContent="Salvar paciente";return}
+  toast("Paciente cadastrado com sucesso.");form.reset();close();button.disabled=false;button.textContent="Salvar paciente";await loadPatients();
+ });
 }
 function patientRecordPage(){
  return heading("CADASTRO E PRONTUÁRIO","Prontuário do paciente","Dados cadastrais e histórico de atendimentos.")+

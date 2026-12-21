@@ -914,7 +914,7 @@ async function saveProfessionalProfile(){
   toast("Perfil enviado para aprovação");
   refreshProfileStatusUI();
  }catch(err){showProfileFeedback("Não foi possível salvar. Verifique a migration 002 e as políticas de acesso. "+(err.message||""),true)}
- finally{button.disabled=false;button.textContent="Salvar meu perfil"}
+ finally{button.disabled=false;button.textContent=professionalProfileWorkflow?.status==="approved"?"Enviar alterações para aprovação":"Enviar perfil para análise"}
 }
 async function loadGoogleCalendarStatus(){
  const host=$("#googleCalendarStatus");if(!host||!currentUser)return;

@@ -490,6 +490,26 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 .nav button.active{border:1px solid #b8d2e2!important;box-shadow:none!important}
 .navlabel,.agent-nav-title{color:#79a997!important}
 
+
+/* Breadcrumb e menu de perfil do topo */
+.crumb{display:flex;align-items:center;gap:7px;font-size:12px!important;color:#7f8fa0!important}
+.crumb a{color:#6f8295;text-decoration:none;font-weight:600;cursor:pointer;transition:color .15s}
+.crumb a:hover{color:#01355E;text-decoration:underline}
+.crumb .crumb-separator{color:#c0cbd4}
+.crumb b{font-size:12px!important;color:#294761!important;font-weight:750}
+.profile-menu-wrap{position:relative;display:flex;align-items:center}
+#userAvatar{cursor:pointer;padding:0;appearance:none;-webkit-appearance:none;font:inherit}
+#userAvatar:focus-visible{outline:3px solid rgba(1,53,94,.2);outline-offset:3px}
+.profile-dropdown{position:absolute;top:calc(100% + 11px);right:0;z-index:30;min-width:190px;padding:7px;background:#fff;border:1px solid #e6edf2;border-radius:13px;box-shadow:0 14px 36px rgba(16,45,69,.16);display:none}
+.profile-dropdown.open{display:block;animation:profileDropdownIn .14s ease-out}
+@keyframes profileDropdownIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.profile-dropdown button{width:100%;display:flex;align-items:center;text-align:left;min-height:39px;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#405a70;font-size:12px;font-weight:600;cursor:pointer}
+.profile-dropdown button:hover{background:#edf4f8;color:#01355E}
+.profile-dropdown .profile-dropdown-divider{height:1px;background:#edf1f4;margin:5px 3px}
+.profile-dropdown button.profile-dropdown-logout{color:#a44949}
+.profile-dropdown button.profile-dropdown-logout:hover{background:#fff3f2;color:#a33f3f}
+@media(max-width:700px){.crumb{font-size:12px!important}.profile-dropdown{right:0}}
+
 </style></head>
 <body>
 <div class="app">
@@ -507,7 +527,7 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
  </nav></div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="crumb">OrientaDor <span style="color:#b8c4c8">/</span> <b id="crumb">Visão geral</b></div><div class="topright"><span class="top-status draft" id="topProfileStatus">● Perfil não enviado</span><div class="notification-wrap"><button class="notification-bell" id="notificationBell" type="button" aria-label="Notificações" title="Abrir notificações" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-bell-dot" id="notificationBellDot" hidden></span></button><div class="notification-panel" id="notificationPanel" role="dialog" aria-label="Notificações"><h4>Notificações</h4><div id="notificationItems"><p style="margin:0;color:#71818b;font-size:12px">Nenhuma notificação nova.</p></div></div></div><button class="btn" id="logoutBtn">Sair</button><div class="avatar" id="userAvatar">OD</div></div></header>
+ <header class="topbar"><div class="crumb"><a href="#" id="breadcrumbHome" title="Voltar à visão geral">OrientaDor</a><span class="crumb-separator">/</span><b id="crumb">Visão geral</b></div><div class="topright"><span class="top-status draft" id="topProfileStatus">● Perfil não enviado</span><div class="notification-wrap"><button class="notification-bell" id="notificationBell" type="button" aria-label="Notificações" title="Abrir notificações" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-bell-dot" id="notificationBellDot" hidden></span></button><div class="notification-panel" id="notificationPanel" role="dialog" aria-label="Notificações"><h4>Notificações</h4><div id="notificationItems"><p style="margin:0;color:#71818b;font-size:12px">Nenhuma notificação nova.</p></div></div></div><div class="profile-menu-wrap"><button class="avatar" id="userAvatar" type="button" aria-label="Abrir menu do perfil" aria-haspopup="true" aria-expanded="false">OD</button><div class="profile-dropdown" id="profileDropdown" role="menu"><button type="button" data-profile-menu="profile" role="menuitem"><span>Meu perfil</span></button><button type="button" data-profile-menu="settings" role="menuitem"><span>Configurações</span></button><div class="profile-dropdown-divider"></div><button type="button" class="profile-dropdown-logout" data-profile-menu="logout" role="menuitem"><span>Sair</span></button></div></div></div></header>
  
  <section class="content" id="page"></section>
 </main></div><div id="authRoot"></div><div id="toast" class="toast hidden"></div>
@@ -1582,7 +1602,18 @@ async function showPanel(user){
  professionalPlan="";loadUserWorkspace(user);$("#authRoot").innerHTML="";$(".app").classList.add("auth-locked");
  if($("#userAvatar"))$("#userAvatar").textContent=(user.user_metadata?.full_name||user.email||"OD").slice(0,2).toUpperCase();
  odSupabase.from("professional_profiles").select("full_name,avatar_url").eq("id",user.id).maybeSingle().then(({data})=>{if(data)updateHeaderAvatar(data.avatar_url,data.full_name||user.user_metadata?.full_name||user.email||"OD")});
- if($("#logoutBtn"))$("#logoutBtn").onclick=async()=>{const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message)};
+ const profileAvatar=$("#userAvatar"),profileDropdown=$("#profileDropdown");
+ if(profileAvatar&&profileDropdown){
+  profileAvatar.onclick=()=>{const open=profileDropdown.classList.toggle("open");profileAvatar.setAttribute("aria-expanded",String(open))};
+  document.querySelectorAll("[data-profile-menu]").forEach(item=>item.addEventListener("click",async()=>{
+   const action=item.dataset.profileMenu;profileDropdown.classList.remove("open");profileAvatar.setAttribute("aria-expanded","false");
+   if(action==="logout"){const {error}=await odSupabase.auth.signOut();if(error)toast("Não foi possível sair: "+error.message);return}
+   go(action);
+  }));
+  document.addEventListener("click",event=>{if(!event.target.closest(".profile-menu-wrap")){profileDropdown.classList.remove("open");profileAvatar.setAttribute("aria-expanded","false")}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){profileDropdown.classList.remove("open");profileAvatar.setAttribute("aria-expanded","false")}});
+ }
+ const breadcrumbHome=$("#breadcrumbHome");if(breadcrumbHome)breadcrumbHome.onclick=event=>{event.preventDefault();go("overview")};
  render();
  await ensureProfessionalOnboarding(user);
  if(!window.odConversationRefreshTimer){window.odConversationRefreshTimer=setInterval(()=>{if(!currentUser||$(".app").classList.contains("auth-locked"))return;refreshHeaderNotifications();if(state.page==="conversations"&&!document.querySelector("#conversationHistoryModal"))loadConversations()},12000)}

@@ -533,6 +533,59 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 @media(max-width:1050px){.dash-combined-profile{grid-template-columns:1fr 1fr;gap:18px}.dash-combined-profile .dash-profile-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-start}.dash-combined-profile .dash-profile-state{border-left:0;padding-left:0}}
 @media(max-width:640px){.dash-combined-welcome{padding:23px 20px;min-height:130px}.dash-combined-welcome h1{font-size:23px!important}.dash-combined-profile{grid-template-columns:1fr;padding:19px}.dash-combined-profile .dash-profile-actions{grid-column:auto;flex-direction:column}.dash-combined-profile .dash-profile-state{padding-top:14px;border-top:1px solid #e9eef3}.dash-combined-profile .dash-profile-actions .btn{width:100%}}
 
+
+/* Dashboard operacional: indicadores, agenda diária e perfil */
+.dash-home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+.dash-home-head h1{margin:6px 0 4px;color:#173f5d;font-size:25px;letter-spacing:-.03em}
+.dash-home-head p{margin:0;color:#75889a;font-size:12px}
+.dash-overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.dash-overview-metric{position:relative;display:flex;align-items:center;gap:14px;min-width:0;padding:19px 20px;border:1px solid #e4ebef;border-radius:15px;background:#fff;text-align:left;box-shadow:0 4px 15px rgba(19,54,77,.035);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.dash-overview-metric:hover{transform:translateY(-2px);border-color:#c7d9d4;box-shadow:0 9px 22px rgba(19,54,77,.07)}
+.dash-overview-icon{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:13px;background:#eaf2fb;color:#01355E}
+.dash-overview-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dash-overview-icon.appointments{background:#eaf5f0;color:#34775e}.dash-overview-icon.patients{background:#f0eefb;color:#6d62a1}
+.dash-overview-metric-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dash-overview-metric-copy small{color:#718497;font-size:11px;font-weight:600}
+.dash-overview-metric-copy strong{color:#173f5d;font-size:26px;line-height:1.15;font-weight:750}
+.dash-overview-metric-copy em{color:#91a0ad;font-size:10px;font-style:normal}
+.dash-overview-arrow{margin-left:auto;color:#9aabb7;font-size:17px}
+.dash-home-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,.85fr);gap:17px;align-items:start}
+.dash-today-card,.dash-professional-card{min-width:0;border:1px solid #e4ebef;border-radius:16px;background:#fff;box-shadow:0 4px 15px rgba(19,54,77,.035)}
+.dash-today-card{padding:21px 22px}
+.dash-today-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.dash-today-head h2{margin:5px 0 3px;color:#173f5d;font-size:19px;letter-spacing:-.02em}
+.dash-today-head p{margin:0;color:#8594a3;font-size:11px;text-transform:capitalize}
+.dash-timeline{max-height:600px;overflow:auto;padding-right:4px}
+.dash-time-row{display:grid;grid-template-columns:55px minmax(0,1fr);min-height:59px;border-top:1px solid #edf1f4}
+.dash-time-label{padding:13px 9px 0 0;color:#8292a1;font-size:10px;font-weight:650;text-align:right}
+.dash-time-content{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 0 6px 12px;border-left:1px solid #e7edf1}
+.dash-time-content:before{content:"";position:absolute;left:-4px;top:17px;width:7px;height:7px;border-radius:50%;background:#a9c4b7}
+.dash-time-empty{display:block;min-height:36px}
+.dash-time-event{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 11px;border:1px solid #dbe9e2;border-left:3px solid #4c9478;border-radius:9px;background:#f2f8f5;color:#254d40;text-align:left;cursor:pointer}
+.dash-time-event.online{border-color:#dce7f5;border-left-color:#4b80b9;background:#f2f6fb;color:#284c70}
+.dash-time-event b{font-size:10px;white-space:nowrap}.dash-time-event span{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dash-time-event small{font-size:9px;color:#789087}
+.dash-time-event:hover{filter:brightness(.98);box-shadow:0 3px 10px rgba(20,60,45,.07)}
+.dash-empty-agenda{display:flex;min-height:230px;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#728698}
+.dash-empty-agenda>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#eaf5f0;color:#34775e;font-size:20px}
+.dash-empty-agenda b{font-size:13px;color:#36556b}.dash-empty-agenda small{font-size:10px;color:#8a9aa8}.dash-empty-agenda .btn{margin-top:6px}
+.dash-professional-card{padding:20px;position:sticky;top:18px}
+.dash-professional-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dash-profile-state-pill{padding:6px 9px;border-radius:999px;background:#edf2f5;color:#5e7385;font-size:9px;font-weight:750;white-space:nowrap}
+.dash-profile-state-pill.approved{background:#eaf5f0;color:#34775e}.dash-profile-state-pill.pending{background:#fff5e7;color:#94651e}.dash-profile-state-pill.changes_requested{background:#fff0ed;color:#a34f3c}
+.dash-professional-identity{display:flex;align-items:center;gap:13px;margin:23px 0 15px}
+.dash-professional-identity .dash-profile-photo{width:66px;height:66px;flex:0 0 66px;border-radius:15px;overflow:hidden}
+.dash-professional-identity .dash-profile-photo img{width:100%;height:100%;object-fit:cover}
+.dash-professional-identity .dash-profile-name h2{margin:0 0 5px;color:#173f5d;font-size:16px;line-height:1.25}
+.dash-professional-identity .dash-profile-name p{margin:0;color:#8091a0;font-size:10px;line-height:1.5}
+.dash-professional-status-copy{min-height:54px;margin:0;padding:13px 0;border-top:1px solid #edf1f4;color:#748797;font-size:11px;line-height:1.6}
+.dash-professional-actions{display:grid;gap:9px;margin-top:12px}
+.dash-professional-actions .btn{width:100%;justify-content:center;text-align:center}
+.dash-professional-actions .dash-profile-public{border:1px solid #dce8e2;background:#f7fbf8;color:#285d48!important}
+.dash-professional-actions .dash-profile-public:hover{background:#edf6f0}
+@media(max-width:1000px){.dash-home-grid{grid-template-columns:minmax(0,1.4fr) minmax(250px,.9fr)}}
+@media(max-width:760px){.dash-overview-metrics{grid-template-columns:1fr 1fr}.dash-home-grid{grid-template-columns:1fr}.dash-professional-card{position:static}.dash-home-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.dash-overview-metrics{grid-template-columns:1fr}.dash-overview-metric{padding:15px}.dash-today-card{padding:16px 13px}.dash-time-event{grid-template-columns:1fr;gap:3px}.dash-time-event small{display:none}.dash-time-row{grid-template-columns:47px minmax(0,1fr)}}
+
 </style></head>
 <body>
 <div class="app">
@@ -605,6 +658,7 @@ function loadUserWorkspace(user){
  state.edges=structuredClone(defaultFlowEdges);
  state.flowId=null;state.chatbotId=null;state.selected="welcome";state.flowDirty=false;state.flowLoading=false;
 }
+let dashboardDataLoading=false,dashboardDataLoadedAt=0;
 let state={page:"overview",nodes:structuredClone(initialNodes),selected:"welcome",flowName:"Atendimento inicial — Saúde",flowId:null,chatbotId:null,flowDirty:false,flowLoading:false,edges:structuredClone(initialEdges),previewTemplateId:null,conversations:[],channel:{}};
 const labels={consultation:"Atendimento clínico",overview:"Visão geral",conversations:"Conversas",agenda:"Agenda",patients:"Pacientes",builder:"Fluxo de atendimento",channels:"Canais de atendimento",profile:"Meu perfil",settings:"Configurações",patientRecord:"Prontuário do paciente",preConsultations:"Pré-consultas",admin:"Administração"};
 const types={start:["▶","Início"],message:["▤","Mensagem"],question:["?","Pergunta"],options:["☷","Opções"],condition:["◇","Condição"],action:["⚡","Ação / integração"],appointment:["▦","Agendar consulta"],handoff:["♧","Atendimento humano"],end:["✓","Finalização"]};
@@ -613,7 +667,7 @@ function toast(t){let el=$("#toast");el.textContent=t;el.classList.remove("hidde
 function go(p){if(professionalPlan==="basic"&&["conversations","preConsultations","builder","channels"].includes(p)){toast("Este recurso está disponível no plano Completo.");return}state.page=p;document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===p||(p==="consultation"&&b.dataset.page==="agenda")));$("#crumb").textContent=labels[p];render();if(p==="profile")loadProfessionalProfile();if((p==="builder"||p==="channels")&&!state.flowDirty&&!state.chatbotId)loadBuilderFromSupabase();if(p==="conversations")loadConversations();if(p==="agenda")loadAppointments();if(p==="patients")loadPatients();if(p==="patientRecord")loadPatientRecordPage();if(p==="preConsultations")loadPreConsultations();if(p==="admin")loadAdminData()}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 function heading(k,t,d,action=""){return '<div class="heading"><div><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+d+'</p></div>'+action+'</div>'}
-function render(){updateTopProfileStatus();if(professionalPlan==="basic"&&["conversations","preConsultations","builder","channels"].includes(state.page))state.page="overview";let p=$("#page");if(state.page==="consultation")p.innerHTML=consultationPage();if(state.page==="overview")p.innerHTML=overview();if(state.page==="builder")p.innerHTML=builderPage();if(state.page==="conversations")p.innerHTML=conversationsPage();if(state.page==="agenda")p.innerHTML=agendaPage();if(state.page==="patients")p.innerHTML=patientsPage();if(state.page==="preConsultations")p.innerHTML=preConsultationsPage();if(state.page==="patientRecord")p.innerHTML=patientRecordPage();if(state.page==="channels")p.innerHTML=channelsPage();if(state.page==="profile")p.innerHTML=profilePage();if(state.page==="settings")p.innerHTML=settingsPage();if(state.page==="admin")p.innerHTML=adminPage();bindPage()}
+function render(){updateTopProfileStatus();if(professionalPlan==="basic"&&["conversations","preConsultations","builder","channels"].includes(state.page))state.page="overview";let p=$("#page");if(state.page==="consultation")p.innerHTML=consultationPage();if(state.page==="overview")p.innerHTML=overview();if(state.page==="overview")loadOverviewData();if(state.page==="builder")p.innerHTML=builderPage();if(state.page==="conversations")p.innerHTML=conversationsPage();if(state.page==="agenda")p.innerHTML=agendaPage();if(state.page==="patients")p.innerHTML=patientsPage();if(state.page==="preConsultations")p.innerHTML=preConsultationsPage();if(state.page==="patientRecord")p.innerHTML=patientRecordPage();if(state.page==="channels")p.innerHTML=channelsPage();if(state.page==="profile")p.innerHTML=profilePage();if(state.page==="settings")p.innerHTML=settingsPage();if(state.page==="admin")p.innerHTML=adminPage();bindPage()}
 let adminData={profiles:[],subscriptions:[],plans:[]},isPlatformAdmin=false;
 async function checkPlatformAdmin(){
  if(!currentUser||!odSupabase)return false;
@@ -665,26 +719,54 @@ async function reviewProfessional(id,status){
 }
 function overview(){
  const firstName=(currentUser?.user_metadata?.full_name||currentUser?.email||"profissional").split(/[ @]/)[0];
- const hasComplete=professionalPlan==="complete"||professionalPlan==="admin";
- const welcomeText=hasComplete?"Seu atendimento, sua agenda e suas automações em um só lugar.":"Gerencie sua agenda, seus pacientes e seus atendimentos em um só lugar.";
- const completeMetrics=hasComplete?'<article class="dash-metric"><span class="dash-metric-icon">☷</span><div><small>Conversas carregadas</small><strong>'+state.conversations.length+'</strong><span>Na central de atendimento</span></div></article><article class="dash-metric"><span class="dash-metric-icon">⌘</span><div><small>Blocos no fluxo atual</small><strong>'+state.nodes.length+'</strong><span>'+esc(state.flowName||"Fluxo principal")+'</span></div></article>':"";
- const completeShortcuts=hasComplete?'<button class="dash-shortcut" data-go="conversations"><span class="dash-shortcut-icon">☷</span><b>Conversas</b><small>Acompanhe mensagens e atendimentos</small><span class="dash-arrow">Abrir conversas →</span></button><button class="dash-shortcut" data-go="builder"><span class="dash-shortcut-icon">⌘</span><b>Construtor de fluxos</b><small>Configure a jornada automatizada</small><span class="dash-arrow">Editar fluxo →</span></button>':"";
- const flowPanel=hasComplete?'<article class="panel dash-flow-panel"><div class="dash-panel-head"><div><span class="dash-kicker">AUTOMAÇÃO</span><h2>Seu fluxo atual</h2></div><span class="pill">Em edição</span></div><h3>'+esc(state.flowName||"Fluxo principal")+'</h3><p class="sub">'+state.nodes.length+' blocos configurados no construtor.</p><button class="btn primary" data-go="builder">Continuar editando</button></article>':'<article class="panel dash-flow-panel"><div class="dash-panel-head"><div><span class="dash-kicker">SEU ESPAÇO</span><h2>Atendimento organizado</h2></div></div><h3>Cuide da sua rotina profissional</h3><p class="sub">Acesse sua agenda, cadastre pacientes e mantenha os prontuários organizados.</p><button class="btn primary" data-go="patients">Acessar pacientes</button></article>';
  const profileStatus=professionalProfileWorkflow?.status||"draft";
  const profileName=professionalProfileWorkflow?.fullName||currentUser?.user_metadata?.full_name||currentUser?.email||"Profissional";
  const profileRole=professionalProfileWorkflow?.professionalType||"Profissional";
  const profileSpecialty=professionalProfileWorkflow?.specialty||"Complete sua especialidade no perfil";
  const profilePhoto=professionalProfileWorkflow?.avatarUrl?'<img src="'+attr(professionalProfileWorkflow.avatarUrl)+'" alt="Foto de '+attr(profileName)+'">':esc(profileName.split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase());
- const statusText=profileStatus==="approved"?"Perfil ativo e publicado":profileStatus==="pending"?"Perfil em análise":profileStatus==="changes_requested"?"Ajustes solicitados":"Perfil não enviado";
- const statusDescription=profileStatus==="approved"?"Seu perfil está visível no site. Novas alterações passarão por análise antes de serem publicadas.":profileStatus==="pending"?"Recebemos seus dados. Você pode continuar usando a plataforma enquanto a equipe analisa seu perfil.":profileStatus==="changes_requested"?(professionalProfileWorkflow.note||"A administração solicitou ajustes no seu perfil. Acesse Meu perfil para corrigir e reenviar."):"Preencha seu perfil profissional para solicitar a publicação na listagem do OrientaDor.";
- const statusAction=profileStatus==="approved"?"Editar meu perfil":profileStatus==="pending"?"Acompanhar análise":profileStatus==="changes_requested"?"Corrigir meu perfil":"Completar meu perfil";
- const publicProfileAction=profileStatus==="approved"?'<a class="btn dash-profile-public" href="https://lorenecarniel.github.io/orientador/" target="_blank" rel="noopener">↗ Visualizar perfil no site</a>':"";
- const profileCard='<article class="dash-combined-card"><div class="dash-combined-welcome"><span class="dash-kicker">ESPAÇO DO PROFISSIONAL</span><h1>Olá, '+esc(firstName)+'! 👋</h1><p>'+welcomeText+'</p></div><div class="dash-combined-profile"><div class="dash-profile-main"><div class="dash-profile-photo">'+profilePhoto+'</div><div class="dash-profile-name"><small>SEU PERFIL PROFISSIONAL</small><h2>'+esc(profileName)+'</h2><p>'+esc(profileRole)+' · '+esc(profileSpecialty)+'</p></div></div><div class="dash-profile-state"><strong class="'+profileStatus+'">'+(profileStatus==="approved"?"✓":profileStatus==="pending"?"◷":profileStatus==="changes_requested"?"!":"•")+' '+statusText+'</strong><p>'+esc(statusDescription)+'</p></div><div class="dash-profile-actions"><button class="btn primary" data-go="profile">Completar meu perfil →</button><a class="btn dash-profile-public" href="https://lorenecarniel.github.io/orientador/" target="_blank" rel="noopener">↗ Ver meu perfil público</a></div></div></article>';
- return profileCard+
- '<section class="dash-metrics">'+completeMetrics+'<article class="dash-metric"><span class="dash-metric-icon">▦</span><div><small>Agenda profissional</small><strong>Agenda</strong><span>Consulte e gerencie horários</span></div><button class="dash-link" data-go="agenda">Abrir →</button></article></section>'+
- '<section class="dash-section"><div class="dash-section-head"><div><span class="dash-kicker">ACESSO RÁPIDO</span><h2>O que você deseja fazer?</h2><p>Atalhos para as principais áreas da plataforma.</p></div></div><div class="dash-shortcuts">'+completeShortcuts+'<button class="dash-shortcut" data-go="agenda"><span class="dash-shortcut-icon">▦</span><b>Agenda</b><small>Gerencie consultas e disponibilidade</small><span class="dash-arrow">Abrir agenda →</span></button><button class="dash-shortcut" data-go="patients"><span class="dash-shortcut-icon">♙</span><b>Pacientes</b><small>Consulte seus pacientes e prontuários</small><span class="dash-arrow">Abrir pacientes →</span></button></div></section>'+
- '<section class="dash-bottom">'+flowPanel+'<article class="dash-panel-note"><span class="dash-note-icon">✦</span><div><h3>Uma experiência de cuidado mais simples</h3><p>Organize seus atendimentos, facilite o agendamento e acompanhe seus pacientes.</p><button class="dash-link" data-go="profile">Completar meu perfil →</button></div></article></section>';
+ const statusText=profileStatus==="approved"?"Perfil publicado":profileStatus==="pending"?"Perfil em análise":profileStatus==="changes_requested"?"Ajustes solicitados":"Perfil não enviado";
+ const statusDescription=profileStatus==="approved"?"Seu perfil profissional está publicado no OrientaDor.":profileStatus==="pending"?"Seu perfil está em análise pela equipe OrientaDor.":profileStatus==="changes_requested"?(professionalProfileWorkflow.note||"Existem ajustes solicitados no seu perfil."): "Complete seus dados para solicitar a publicação no OrientaDor.";
+ const today=localDateKey(new Date());
+ return '<section class="dash-home-head"><div><span class="dash-kicker">PAINEL DO PROFISSIONAL</span><h1>Olá, '+esc(firstName)+'! 👋</h1><p>Acompanhe seus atendimentos e organize sua rotina de hoje.</p></div><button class="btn soft" data-go="agenda">Abrir agenda completa →</button></section>'+
+ '<section class="dash-overview-metrics">'+
+ '<button class="dash-overview-metric" data-go="conversations"><span class="dash-overview-icon conversations"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span class="dash-overview-metric-copy"><small>Conversas</small><strong id="dashConversationCount">—</strong><em>Conversas ativas</em></span><span class="dash-overview-arrow">↗</span></button>'+
+ '<button class="dash-overview-metric" data-go="agenda"><span class="dash-overview-icon appointments"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span><span class="dash-overview-metric-copy"><small>Consultas agendadas</small><strong id="dashAppointmentCount">—</strong><em>Para hoje</em></span><span class="dash-overview-arrow">↗</span></button>'+
+ '<button class="dash-overview-metric" data-go="patients"><span class="dash-overview-icon patients"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6"/></svg></span><span class="dash-overview-metric-copy"><small>Pacientes</small><strong id="dashPatientCount">—</strong><em>Cadastrados</em></span><span class="dash-overview-arrow">↗</span></button></section>'+
+ '<section class="dash-home-grid"><article class="dash-today-card"><div class="dash-today-head"><div><span class="dash-kicker">ROTINA</span><h2>Agenda de hoje</h2><p id="dashTodayLabel"></p></div><button class="btn soft" data-go="agenda">Ver agenda →</button></div><div class="dash-timeline" id="dashTodayTimeline"><div class="empty">Carregando compromissos...</div></div></article>'+
+ '<article class="dash-professional-card"><div class="dash-professional-card-head"><span class="dash-kicker">SEU PERFIL</span><span class="dash-profile-state-pill '+profileStatus+'">'+esc(statusText)+'</span></div><div class="dash-professional-identity"><div class="dash-profile-photo">'+profilePhoto+'</div><div class="dash-profile-name"><h2>'+esc(profileName)+'</h2><p>'+esc(profileRole)+' · '+esc(profileSpecialty)+'</p></div></div><p class="dash-professional-status-copy">'+esc(statusDescription)+'</p><div class="dash-professional-actions"><button class="btn primary" data-go="profile">Acessar meu perfil</button><a class="btn dash-profile-public" href="https://lorenecarniel.github.io/orientador/" target="_blank" rel="noopener">Ver meu perfil público ↗</a></div></article></section>';
 }
+async function loadOverviewData(force=false){
+ if(!currentUser||!odSupabase||dashboardDataLoading)return;
+ if(!force&&Date.now()-dashboardDataLoadedAt<45000)return;
+ dashboardDataLoading=true;
+ const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()),end=new Date(start);end.setDate(end.getDate()+1);
+ const startIso=start.toISOString(),endIso=end.toISOString(),todayKey=localDateKey(today);
+ const label=$("#dashTodayLabel");if(label)label.textContent=today.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+ const [appointmentsResult,patientsResult,conversationsResult]=await Promise.all([
+  odSupabase.from("appointments").select("id,patient_name,starts_at,ends_at,status,modality,appointment_type:appointment_types(modality)").eq("professional_id",currentUser.id).gte("starts_at",startIso).lt("starts_at",endIso).neq("status","cancelled").order("starts_at"),
+  odSupabase.from("patients").select("id",{count:"exact",head:true}).eq("professional_id",currentUser.id),
+  odSupabase.from("chatbot_conversations").select("id",{count:"exact",head:true}).eq("professional_id",currentUser.id).eq("is_test",false).neq("status","closed")
+ ]);
+ const appointmentCount=$("#dashAppointmentCount"),patientCount=$("#dashPatientCount"),conversationCount=$("#dashConversationCount");
+ if(appointmentCount)appointmentCount.textContent=appointmentsResult.error?"—":String((appointmentsResult.data||[]).length);
+ if(patientCount)patientCount.textContent=patientsResult.error?"—":String(patientsResult.count??0);
+ if(conversationCount)conversationCount.textContent=conversationsResult.error?"—":String(conversationsResult.count??0);
+ const host=$("#dashTodayTimeline");
+ if(host){
+  if(appointmentsResult.error){host.innerHTML='<div class="empty">Não foi possível carregar a agenda de hoje.</div>'}
+  else{
+   const items=appointmentsResult.data||[];
+   const hours=Array.from({length:13},(_,i)=>i+7);
+   host.innerHTML=items.length?hours.map(hour=>{
+    const entries=items.filter(x=>new Date(x.starts_at).getHours()===hour);
+    return '<div class="dash-time-row"><span class="dash-time-label">'+String(hour).padStart(2,"0")+':00</span><div class="dash-time-content">'+(entries.length?entries.map(x=>'<button class="dash-time-event '+(((x.modality||x.appointment_type?.modality)==="online")?"online":"onsite")+'" data-dash-appointment="'+x.id+'"><b>'+new Date(x.starts_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'–'+new Date(x.ends_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</b><span>'+esc(x.patient_name||"Paciente")+'</span><small>'+(((x.modality||x.appointment_type?.modality)==="online")?"Online":"Presencial")+'</small></button>').join(""):'<span class="dash-time-empty"></span>')+'</div></div>';
+   }).join(""):'<div class="dash-empty-agenda"><span>☀</span><b>Nenhuma consulta agendada para hoje</b><small>Quando houver agendamentos, eles aparecerão aqui por horário.</small><button class="btn primary" data-go="agenda">Abrir agenda</button></div>';
+   host.querySelectorAll("[data-dash-appointment]").forEach(b=>b.onclick=()=>{go("agenda");const date=$("#agendaDate");if(date)date.value=todayKey;loadAppointments().then(()=>{selectedAgendaAppointment=b.dataset.dashAppointment;renderAgendaAppointmentSidebar(agendaCachedItems)})});
+  }
+ }
+ dashboardDataLoadedAt=Date.now();dashboardDataLoading=false;
+}
+
 function templatesPage(){
  const selected=templates.find(t=>t.id===state.previewTemplateId);
  return heading("BIBLIOTECA","Templates de atendimento","Escolha um modelo, confira as mensagens e personalize o fluxo para a rotina do profissional.")+

@@ -597,6 +597,25 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 .appointment-type-options-grid>.field{min-width:0}
 @media(max-width:560px){.availability-day-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.appointment-type-options-grid{grid-template-columns:minmax(0,1fr)}}
 
+/* Lista de pacientes compacta em formato de tabela */
+.patients-table-panel{padding:18px 20px!important}
+.patients-table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:14px;border-bottom:1px solid #e9eef2}
+.patients-table-title h3{margin:0 0 3px;color:#173f5d;font-size:15px}.patients-table-title .sub{margin:0;font-size:11px}
+.patients-table-tools{display:flex;align-items:center;gap:10px;min-width:min(520px,58%)}
+.patients-table-tools input{height:38px;min-width:0;flex:1;padding:8px 12px;border:1px solid #dfe7ec;border-radius:9px;background:#fff;color:#29465b;font-size:12px}
+.patients-table-tools input:focus{outline:2px solid rgba(55,130,111,.18);border-color:#4d9279}
+.patients-table-tools .pill{white-space:nowrap}.patients-table-wrap{overflow-x:auto}
+.patients-data-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.patients-data-table th{padding:12px 14px;color:#8293a0;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.045em;background:#fbfcfd}
+.patients-data-table td{padding:11px 14px;border-top:1px solid #edf1f4;color:#607587;white-space:nowrap}
+.patients-data-table tbody tr:hover{background:#fbfdfc}
+.patients-table-person{display:flex;align-items:center;gap:10px;min-width:180px}.patients-table-person b{color:#24445c;font-size:12px}
+.patients-data-table .patient-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:10px}
+.patients-action-col{text-align:right}.patients-data-table .patient-open-btn{padding:7px 11px;font-size:10px}
+.modal-close-x{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid #e5ebef;border-radius:10px;background:#fff;color:#536b7c;font-size:24px;line-height:1;cursor:pointer;transition:.15s}
+.modal-close-x:hover{background:#edf6f1;border-color:#b9d6c7;color:#28664e}
+@media(max-width:700px){.patients-table-toolbar{align-items:stretch;flex-direction:column;gap:10px}.patients-table-tools{min-width:0;width:100%}.patients-data-table{min-width:640px}}
+
 </style></head>
 <body>
 <div class="app">
@@ -1573,9 +1592,8 @@ let patientsCache=[];
 let selectedPatientId=null;
 function patientsPage(){
  return heading("CADASTRO E PRONTUÁRIO","Pacientes","Organize seus pacientes e acesse rapidamente os prontuários.",'<button class="btn primary" type="button" id="newPatientBtn">＋ Novo paciente</button>')+
- '<section class="panel patient-search-panel"><div class="patient-search-head"><div><h3>Encontre um paciente</h3><p class="sub">Pesquise por nome, telefone ou e-mail.</p></div><span class="pill" id="patientsCount">0 pacientes</span></div><div class="field" style="margin:0"><label for="patientSearch">Buscar paciente</label><input id="patientSearch" type="search" placeholder="Digite o nome, telefone ou e-mail..."></div></section>'+
- '<section class="panel patient-list-panel"><div class="patient-list-head"><div><h3>Seus pacientes</h3><p class="sub">Dados cadastrais e histórico de atendimentos em um só lugar.</p></div></div><div id="patientsList" class="patient-list"><div class="empty">Carregando pacientes...</div></div></section>'+
- '<div class="template-preview hidden" id="newPatientModal"><section class="template-dialog patient-dialog" role="dialog" aria-modal="true" aria-labelledby="newPatientTitle"><div class="template-dialog-head"><div><div class="eyebrow">CADASTRO</div><h2 id="newPatientTitle">Adicionar paciente</h2><p class="sub">Preencha os dados básicos. Você poderá complementar o prontuário depois.</p></div><button class="btn" type="button" id="closeNewPatient">Fechar</button></div><form id="newPatientForm"><div class="onboarding-grid"><div class="field"><label for="newPatientName">Nome completo *</label><input id="newPatientName" autocomplete="name" required maxlength="160" placeholder="Nome do paciente"></div><div class="field"><label for="newPatientPhone">Telefone / WhatsApp</label><input id="newPatientPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"></div><div class="field"><label for="newPatientEmail">E-mail</label><input id="newPatientEmail" type="email" autocomplete="email" placeholder="paciente@email.com"></div><div class="field"><label for="newPatientBirth">Data de nascimento</label><input id="newPatientBirth" type="date"></div></div><div class="field"><label for="newPatientNotes">Observações iniciais</label><textarea id="newPatientNotes" rows="3" placeholder="Informações importantes para o primeiro atendimento (opcional)."></textarea></div><div class="patient-form-actions"><button class="btn" type="button" id="cancelNewPatient">Cancelar</button><button class="btn primary" type="submit" id="saveNewPatient">Salvar paciente</button></div></form></section></div>';
+ '<section class="panel patients-table-panel"><div class="patients-table-toolbar"><div class="patients-table-title"><h3>Seus pacientes</h3><p class="sub">Dados cadastrais e histórico de atendimentos.</p></div><div class="patients-table-tools"><input id="patientSearch" type="search" aria-label="Buscar paciente" placeholder="Buscar por nome, telefone ou e-mail..."><span class="pill" id="patientsCount">0 pacientes</span></div></div><div id="patientsList" class="patients-table-wrap"><div class="empty">Carregando pacientes...</div></div></section>'+
+ '<div class="template-preview hidden" id="newPatientModal"><section class="template-dialog patient-dialog" role="dialog" aria-modal="true" aria-labelledby="newPatientTitle"><div class="template-dialog-head"><div><div class="eyebrow">CADASTRO</div><h2 id="newPatientTitle">Adicionar paciente</h2><p class="sub">Preencha os dados básicos. Você poderá complementar o prontuário depois.</p></div><button class="modal-close-x" type="button" id="closeNewPatient" aria-label="Fechar">×</button></div><form id="newPatientForm"><div class="onboarding-grid"><div class="field"><label for="newPatientName">Nome completo *</label><input id="newPatientName" autocomplete="name" required maxlength="160" placeholder="Nome do paciente"></div><div class="field"><label for="newPatientPhone">Telefone / WhatsApp</label><input id="newPatientPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"></div><div class="field"><label for="newPatientEmail">E-mail</label><input id="newPatientEmail" type="email" autocomplete="email" placeholder="paciente@email.com"></div><div class="field"><label for="newPatientBirth">Data de nascimento</label><input id="newPatientBirth" type="date"></div></div><div class="field"><label for="newPatientNotes">Observações iniciais</label><textarea id="newPatientNotes" rows="3" placeholder="Informações importantes para o primeiro atendimento (opcional)."></textarea></div><div class="patient-form-actions"><button class="btn" type="button" id="cancelNewPatient">Cancelar</button><button class="btn primary" type="submit" id="saveNewPatient">Salvar paciente</button></div></form></section></div>';
 }
 async function loadPatients(){
  if(!currentUser||!odSupabase)return;
@@ -1589,7 +1607,7 @@ function renderPatientsList(){
  const q=($("#patientSearch")?.value||"").trim().toLocaleLowerCase("pt-BR"),digits=q.replace(/\\D/g,"");
  const rows=patientsCache.filter(p=>[p.full_name,p.phone,p.email].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(q))||(digits&&String(p.phone||"").replace(/\\D/g,"").includes(digits)));
  $("#patientsCount").textContent=patientsCache.length+" paciente"+(patientsCache.length===1?"":"s");
- host.innerHTML=rows.length?rows.map(p=>'<article class="patient-row"><span class="patient-avatar">'+esc((p.full_name||"?").trim().charAt(0).toUpperCase())+'</span><span class="patient-row-main"><b>'+esc(p.full_name)+'</b><small>'+esc(p.phone||"Telefone não informado")+'</small></span><span class="patient-row-email">'+esc(p.email||"E-mail não informado")+'</span><button class="btn patient-open-btn" type="button" data-open-patient="'+p.id+'">Ver prontuário →</button></article>').join(""):'<div class="empty">Nenhum paciente encontrado.</div>';
+ host.innerHTML=rows.length?'<table class="patients-data-table"><thead><tr><th>Paciente</th><th>Telefone</th><th>E-mail</th><th class="patients-action-col">Ação</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><div class="patients-table-person"><span class="patient-avatar">'+esc((p.full_name||"?").trim().charAt(0).toUpperCase())+'</span><b>'+esc(p.full_name)+'</b></div></td><td>'+esc(p.phone||"—")+'</td><td>'+esc(p.email||"—")+'</td><td class="patients-action-col"><button class="btn patient-open-btn" type="button" data-open-patient="'+p.id+'">Ver prontuário →</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Nenhum paciente encontrado.</div>';
  host.querySelectorAll("[data-open-patient]").forEach(b=>b.onclick=()=>openPatientRecord(b.dataset.openPatient));
 }
 function bindPatientsPage(){

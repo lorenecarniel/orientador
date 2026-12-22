@@ -662,6 +662,15 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 .agenda-time-grid.single-day .agenda-time-cell{padding:2px}
 .agenda-time-grid.single-day .agenda-event{padding:4px 6px;margin:0 0 2px;gap:1px}
 
+
+/* Refinos de alinhamento: coluna de horários e painel Agenda do dia */
+.agenda-time-grid .agenda-time-head,
+.agenda-time-grid .agenda-time-row{grid-template-columns:72px repeat(7,minmax(110px,1fr))}
+.agenda-time-grid.single-day .agenda-time-head,
+.agenda-time-grid.single-day .agenda-time-row{grid-template-columns:72px minmax(240px,1fr)}
+.agenda-time-grid .agenda-hour{padding:8px 12px 0 8px}
+.agenda-side-panel{padding:18px 18px 14px 14px}
+
 </style></head>
 <body>
 <div class="app">

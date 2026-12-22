@@ -1737,8 +1737,8 @@ async function openAppointmentForPatient(patient){
  if(!patient?.id){toast("Não foi possível identificar o paciente.");return}
  const modal=$("#appointmentModal");if(!modal){toast("Não foi possível abrir o formulário de agendamento.");return}
  $("#appointmentForm")?.reset();$("#appointmentEditId").value="";$("#appointmentModalTitle").textContent="Novo agendamento";$("#appointmentSubmitLabel").textContent="Salvar agendamento";
- $("#appointmentExistingNotice").classList.add("hidden");$("#appointmentExistingNotice").innerHTML="";modal.classList.remove("hidden");
- const {data:patients,error}=await odSupabase.from("patients").select("id,full_name,phone").eq("professional_id",currentUser.id).order("full_name");
+ $("#appointmentExistingNotice").classList.add("hidden");$("#appointmentExistingNotice").innerHTML="";modal.classList.remove("hidden");bindAgendaActions();
+ const {data:patients,error}=await odSupabase.from("patients").select("id,full_name,phone,email").eq("professional_id",currentUser.id).order("full_name");
  if(error){toast("Não foi possível carregar os pacientes: "+error.message);return}
  patientsCache=patients||[];const select=$("#appointmentExistingPatient");
  if(select)select.innerHTML='<option value="">Selecione um paciente</option>'+patientsCache.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+' · '+esc(x.phone||"sem telefone")+'</option>').join("");

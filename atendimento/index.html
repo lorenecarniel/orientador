@@ -646,6 +646,15 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 @media(max-width:650px){.appointment-contact-grid{grid-template-columns:1fr}.appointment-type-select-row{grid-template-columns:1fr}.appointment-add-type-btn{width:100%}}
 
 #appointmentTypeModal{z-index:42}#appointmentModal{z-index:30}
+/* Ações rápidas de agendamento na lista e no prontuário */
+.patients-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;white-space:nowrap}
+.patients-row-actions .btn{padding:7px 10px;font-size:10px}
+.patients-row-actions .patient-schedule-btn{color:#fff!important;background:var(--navy)!important;border-color:var(--navy)!important}
+.patients-row-actions .patient-schedule-btn:hover{background:#0b5278!important}
+.patient-record-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.patient-record-heading-actions .btn{color:#fff!important}
+@media(max-width:760px){.patients-row-actions{align-items:stretch;flex-direction:column}.patients-row-actions .btn{width:100%}.patients-data-table{min-width:700px}.patient-record-heading-actions{justify-content:flex-start}}
+
 </style></head>
 <body>
 <div class="app">
@@ -1638,8 +1647,9 @@ function renderPatientsList(){
  const q=($("#patientSearch")?.value||"").trim().toLocaleLowerCase("pt-BR"),digits=q.replace(/\\D/g,"");
  const rows=patientsCache.filter(p=>[p.full_name,p.phone,p.email].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(q))||(digits&&String(p.phone||"").replace(/\\D/g,"").includes(digits)));
  $("#patientsCount").textContent=patientsCache.length+" paciente"+(patientsCache.length===1?"":"s");
- host.innerHTML=rows.length?'<table class="patients-data-table"><thead><tr><th>Paciente</th><th>Telefone</th><th>E-mail</th><th class="patients-action-col">Ação</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><div class="patients-table-person"><span class="patient-avatar">'+esc((p.full_name||"?").trim().charAt(0).toUpperCase())+'</span><b>'+esc(p.full_name)+'</b></div></td><td>'+esc(p.phone||"—")+'</td><td>'+esc(p.email||"—")+'</td><td class="patients-action-col"><button class="btn patient-open-btn" type="button" data-open-patient="'+p.id+'">Ver prontuário →</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">Nenhum paciente encontrado.</div>';
+ host.innerHTML=rows.length?'<table class="patients-data-table"><thead><tr><th>Paciente</th><th>Telefone</th><th>E-mail</th><th class="patients-action-col">Ação</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><div class="patients-table-person"><span class="patient-avatar">'+esc((p.full_name||"?").trim().charAt(0).toUpperCase())+'</span><b>'+esc(p.full_name)+'</b></div></td><td>'+esc(p.phone||"—")+'</td><td>'+esc(p.email||"—")+'</td><td class="patients-action-col"><div class="patients-row-actions"><button class="btn patient-schedule-btn" type="button" data-schedule-patient="'+p.id+'">Agendar consulta</button><button class="btn patient-open-btn" type="button" data-open-patient="'+p.id+'">Ver prontuário →</button></div></td></tr>').join("")+'</tbody></table>':'<div class="empty">Nenhum paciente encontrado.</div>';
  host.querySelectorAll("[data-open-patient]").forEach(b=>b.onclick=()=>openPatientRecord(b.dataset.openPatient));
+ host.querySelectorAll("[data-schedule-patient]").forEach(b=>b.onclick=()=>{const patient=patientsCache.find(p=>p.id===b.dataset.schedulePatient);if(patient)openAppointmentForPatient(patient)});
 }
 function bindPatientsPage(){
  $("#patientSearch")?.addEventListener("input",renderPatientsList);
@@ -1689,7 +1699,7 @@ async function loadPatientRecordPage(){
  const birth=p.birth_date?new Date(p.birth_date+"T00:00:00").toLocaleDateString("pt-BR"):"Não informado";
  const detail=(label,value)=>'<div class="patient-detail-item"><small>'+label+'</small><b>'+esc(value||"Não informado")+'</b></div>';
  host.innerHTML='<div class="patient-record-actions"><button class="btn" id="backPatients">← Voltar à lista</button></div>'+
- '<section class="panel patient-profile-panel"><div class="patient-profile-heading"><div><div class="eyebrow">PRONTUÁRIO DO PACIENTE</div><h2>'+esc(p.full_name)+'</h2><p class="sub">'+esc(p.phone||"Telefone não informado")+(p.email?" · "+esc(p.email):"")+'</p></div><span class="pill">'+records.length+' consulta'+(records.length===1?"":"s")+'</span></div>'+
+ '<section class="panel patient-profile-panel"><div class="patient-profile-heading"><div><div class="eyebrow">PRONTUÁRIO DO PACIENTE</div><h2>'+esc(p.full_name)+'</h2><p class="sub">'+esc(p.phone||"Telefone não informado")+(p.email?" · "+esc(p.email):"")+'</p></div><div class="patient-record-heading-actions"><span class="pill">'+records.length+' consulta'+(records.length===1?"":"s")+'</span><button class="btn primary" id="schedulePatientFromRecord">Agendar consulta</button></div></div>'+
  '<div class="patient-details-grid">'+detail("Data de nascimento",birth)+detail("Sexo",p.sex)+detail("Profissão",p.occupation)+detail("E-mail",p.email)+detail("Telefone",p.phone)+detail("Observações",p.notes)+'</div>'+
  '<div class="patient-clinical-grid">'+detail("Histórico familiar",p.family_history)+detail("Histórico clínico",p.medical_history)+detail("Alergias",p.allergies)+detail("Medicamentos em uso",p.medications)+'</div></section>'+
  '<section class="panel patient-history-panel"><div class="patient-history-head"><div><h3>Histórico de consultas</h3><p class="sub">Abra cada atendimento para consultar a evolução clínica e os documentos anexados</p></div></div>'+
@@ -1703,6 +1713,29 @@ async function loadPatientRecordPage(){
  const historyPanel=host.querySelector(".patient-history-panel");
  if(historyPanel){const layout=document.createElement("div");layout.className="patient-record-main-grid";const exams=document.createElement("aside");exams.className="panel patient-exams-panel";exams.innerHTML='<div class="patient-history-head"><h3>Área de exames</h3><p class="sub">Arquivos de todas as consultas deste paciente</p><span class="pill">'+allPatientFiles.length+' arquivo(s)</span></div>'+(allPatientFiles.length?allPatientFiles.map(file=>'<div class="patient-exam-item"><a class="consult-file-link" href="'+esc(file.signedUrl||"#")+'" '+(file.signedUrl?'target="_blank" rel="noopener noreferrer"':'aria-disabled="true"')+'><span class="consult-file-icon">↗</span><span class="consult-file-info"><b>'+esc(file.file_name)+'</b><small>'+esc(file.mime_type||"Arquivo")+(file.size_bytes?" · "+formatSize(file.size_bytes):"")+'</small></span><span class="consult-file-action">'+(file.signedUrl?"Abrir":"Indisponível")+'</span></a><small>Anexado em '+new Date(file.created_at).toLocaleString("pt-BR")+'</small></div>').join(""):'<div class="empty">Nenhum exame ou arquivo anexado.</div>');historyPanel.parentNode.insertBefore(layout,historyPanel);layout.append(historyPanel,exams);}
  $("#backPatients").onclick=()=>go("patients");
+ $("#schedulePatientFromRecord")?.addEventListener("click",()=>openAppointmentForPatient(p));
+}
+async function openAppointmentForPatient(patient){
+ if(!patient?.id){toast("Não foi possível identificar o paciente.");return}
+ go("agenda");
+ const modal=$("#appointmentModal");
+ if(!modal){toast("Não foi possível abrir o formulário de agendamento.");return}
+ modal.classList.remove("hidden");
+ const {data:patients,error}=await odSupabase.from("patients").select("id,full_name,phone").eq("professional_id",currentUser.id).order("full_name");
+ if(error){toast("Não foi possível carregar os pacientes: "+error.message);return}
+ patientsCache=patients||[];
+ const select=$("#appointmentExistingPatient");
+ if(select)select.innerHTML='<option value="">Selecione um paciente</option>'+patientsCache.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+' · '+esc(x.phone||"sem telefone")+'</option>').join("");
+ $("#appointmentIsPatient").value="yes";
+ $("#appointmentExistingPatientWrap")?.classList.remove("hidden");
+ $("#appointmentNewPatientNameWrap")?.classList.add("hidden");
+ $("#appointmentPhoneWrap")?.classList.add("hidden");
+ $("#appointmentNewPatientEmailWrap")?.classList.add("hidden");
+ $("#appointmentPatient").required=false;$("#appointmentPhone").required=false;
+ if(select)select.value=patient.id;
+ await loadAppointmentTypes();await loadAcceptedInsuranceOptions();
+ if($("#appointmentDuration"))$("#appointmentDuration").disabled=!!$("#appointmentTypeSelect")?.value;
+ await loadAvailableAppointmentSlots();
 }
 async function openPatientRecord(id){
  selectedPatientId=id;

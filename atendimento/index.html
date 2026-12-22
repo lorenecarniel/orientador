@@ -673,6 +673,60 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 
 .appointment-existing-alert{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:0 0 6px;border:1px solid #d7e7e0;border-radius:12px;background:#f4faf7;color:#244b3d}.appointment-existing-alert strong{display:block;font-size:12px;color:#174d3b}.appointment-existing-alert p{margin:4px 0;color:#526f62;font-size:12px}.appointment-existing-alert span{font-size:11px;color:#61766c}.appointment-existing-actions{display:flex;gap:8px;flex-wrap:wrap}.appointment-existing-actions .btn{font-size:11px;white-space:nowrap}.appointment-existing-actions .btn.primary{color:#fff!important}@media(max-width:650px){.appointment-existing-alert{align-items:stretch;flex-direction:column}.appointment-existing-actions{display:grid;grid-template-columns:1fr 1fr}}
 .patient-scheduled-appointments{margin:16px 0}.patient-scheduled-appointments .patient-history-row{grid-template-columns:90px minmax(0,1fr) auto}
+
+/* Ajuste fino do modal de agendamento: respiro, alinhamento e responsividade */
+#appointmentModal{padding:18px!important;box-sizing:border-box}
+#appointmentModal .template-dialog{width:min(100%,820px);padding:28px 30px 26px;box-sizing:border-box}
+#appointmentModal .template-dialog-head{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);align-items:flex-start}
+#appointmentModal #appointmentForm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;align-items:start}
+#appointmentModal #appointmentForm>.field,
+#appointmentModal #appointmentForm>.appointment-contact-grid,
+#appointmentModal #appointmentForm>.appointment-type-select-row,
+#appointmentModal #appointmentForm>.appointment-top-grid,
+#appointmentModal #appointmentForm>.appointment-service-grid,
+#appointmentModal #appointmentForm>.appointment-notes-field{margin:0!important;min-width:0;width:100%;box-sizing:border-box}
+#appointmentModal #appointmentForm .field{display:flex;flex-direction:column;gap:7px}
+#appointmentModal #appointmentForm .field label{display:block;margin:0 0 1px;line-height:1.35}
+#appointmentModal #appointmentForm input:not([type=hidden]),
+#appointmentModal #appointmentForm select{width:100%;min-width:0;height:44px;min-height:44px;box-sizing:border-box}
+#appointmentModal #appointmentForm textarea{width:100%;min-height:104px;box-sizing:border-box}
+#appointmentModal .appointment-existing-alert{margin:0;padding:16px 18px;gap:16px;align-items:center}
+#appointmentModal .appointment-existing-alert>div:first-child{min-width:0;flex:1}
+#appointmentModal .appointment-existing-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+#appointmentModal .appointment-existing-actions .btn{min-height:40px;padding:9px 14px}
+#appointmentModal .appointment-contact-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#appointmentModal .appointment-type-select-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(145px,.58fr);gap:12px;align-items:end}
+#appointmentModal .appointment-type-select-row>.field{min-width:0;margin:0!important}
+#appointmentModal .appointment-add-type-btn{height:44px;min-height:44px;align-self:end;margin:0 0 0!important;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1.2}
+#appointmentModal .appointment-top-grid{display:grid!important;grid-template-columns:minmax(190px,230px) minmax(0,1fr)!important;gap:16px;align-items:start}
+#appointmentModal .appointment-top-grid>.field{min-width:0;margin:0!important}
+#appointmentModal .appointment-time-field{margin:0!important}
+#appointmentModal #appointmentSlotsGrid{min-height:76px;padding:12px!important;border:1px solid var(--line);border-radius:12px;background:#f8fafb;box-sizing:border-box;align-content:flex-start}
+#appointmentModal .appointment-service-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px;align-items:end}
+#appointmentModal .appointment-service-grid>.field{min-width:0;margin:0!important}
+#appointmentModal .appointment-service-grid #appointmentInsuranceWrap.hidden{display:none!important}
+#appointmentModal .appointment-notes-field{margin:0!important}
+#appointmentModal .appointment-form-actions{margin:2px 0 0!important;padding-top:16px;border-top:1px solid var(--line);gap:10px}
+@media(max-width:700px){
+ #appointmentModal{padding:8px!important}
+ #appointmentModal .template-dialog{padding:20px 16px}
+ #appointmentModal #appointmentForm{gap:15px!important}
+ #appointmentModal .appointment-type-select-row{grid-template-columns:minmax(0,1fr) minmax(120px,.65fr)!important;gap:12px}
+ #appointmentModal .appointment-type-select-row>.field:first-child{grid-column:1/-1}
+ #appointmentModal .appointment-add-type-btn{width:100%}
+ #appointmentModal .appointment-top-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+ #appointmentModal .appointment-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #appointmentModal .appointment-existing-alert{align-items:stretch;flex-direction:column}
+ #appointmentModal .appointment-existing-actions{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:460px){
+ #appointmentModal .appointment-contact-grid,
+ #appointmentModal .appointment-service-grid{grid-template-columns:minmax(0,1fr)!important}
+ #appointmentModal .appointment-type-select-row{grid-template-columns:minmax(0,1fr)!important}
+ #appointmentModal .appointment-type-select-row>.field:first-child{grid-column:auto}
+ #appointmentModal .appointment-existing-actions{grid-template-columns:minmax(0,1fr)}
+}
+
 </style></head>
 <body>
 <div class="app">

@@ -672,6 +672,7 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 .agenda-side-panel{padding:18px 18px 14px 14px}
 
 .appointment-existing-alert{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:0 0 6px;border:1px solid #d7e7e0;border-radius:12px;background:#f4faf7;color:#244b3d}.appointment-existing-alert strong{display:block;font-size:12px;color:#174d3b}.appointment-existing-alert p{margin:4px 0;color:#526f62;font-size:12px}.appointment-existing-alert span{font-size:11px;color:#61766c}.appointment-existing-actions{display:flex;gap:8px;flex-wrap:wrap}.appointment-existing-actions .btn{font-size:11px;white-space:nowrap}.appointment-existing-actions .btn.primary{color:#fff!important}@media(max-width:650px){.appointment-existing-alert{align-items:stretch;flex-direction:column}.appointment-existing-actions{display:grid;grid-template-columns:1fr 1fr}}
+.patient-scheduled-appointments{margin:16px 0}.patient-scheduled-appointments .patient-history-row{grid-template-columns:90px minmax(0,1fr) auto}
 </style></head>
 <body>
 <div class="app">
@@ -1701,6 +1702,10 @@ async function loadPatientRecordPage(){
  if(!id||!host)return;
  const {data:p,error}=await odSupabase.from("patients").select("*").eq("id",id).eq("professional_id",currentUser.id).single();
  if(error||!p){host.innerHTML='<div class="panel"><div class="empty">Não foi possível carregar os dados do paciente.</div><button class="btn" data-back-patients>← Voltar à lista</button></div>';host.querySelector("[data-back-patients]")?.addEventListener("click",()=>go("patients"));return}
+ const {data:appointments,error:appointmentsError}=await odSupabase.from("appointments").select("id,patient_id,patient_name,patient_phone,starts_at,ends_at,status,modality,payment_type,insurance_name,notes").eq("professional_id",currentUser.id).order("starts_at",{ascending:false});
+ if(appointmentsError){toast("Não foi possível carregar os agendamentos deste paciente: "+appointmentsError.message)}
+ const normalizePhone=value=>String(value||"").replace(/\\D/g,"");
+ const patientAppointments=(appointments||[]).filter(a=>a.patient_id===id||(!a.patient_id&&((p.phone&&normalizePhone(a.patient_phone)===normalizePhone(p.phone))||String(a.patient_name||"").trim().toLocaleLowerCase("pt-BR")===String(p.full_name||"").trim().toLocaleLowerCase("pt-BR"))));
  const {data:records,error:recordsError}=await odSupabase.from("consultation_records").select("id,appointment_id,consultation_date,consultation_type,chief_complaint,clinical_history,evolution,assessment,plan,general_notes,status").eq("patient_id",id).eq("professional_id",currentUser.id).order("consultation_date",{ascending:false});
  if(recordsError){toast("Erro ao carregar histórico: "+recordsError.message);return}
  const recordIds=(records||[]).map(r=>r.id);
@@ -1724,6 +1729,8 @@ async function loadPatientRecordPage(){
  '<section class="panel patient-profile-panel"><div class="patient-profile-heading"><div><div class="eyebrow">PRONTUÁRIO DO PACIENTE</div><h2>'+esc(p.full_name)+'</h2><p class="sub">'+esc(p.phone||"Telefone não informado")+(p.email?" · "+esc(p.email):"")+'</p></div><div class="patient-record-heading-actions"><span class="pill">'+records.length+' consulta'+(records.length===1?"":"s")+'</span><button class="btn primary" id="schedulePatientFromRecord">Agendar consulta</button></div></div>'+
  '<div class="patient-details-grid">'+detail("Data de nascimento",birth)+detail("Sexo",p.sex)+detail("Profissão",p.occupation)+detail("E-mail",p.email)+detail("Telefone",p.phone)+detail("Observações",p.notes)+'</div>'+
  '<div class="patient-clinical-grid">'+detail("Histórico familiar",p.family_history)+detail("Histórico clínico",p.medical_history)+detail("Alergias",p.allergies)+detail("Medicamentos em uso",p.medications)+'</div></section>'+
+ '<section class="panel patient-scheduled-appointments"><div class="patient-history-head"><div><h3>Agendamentos</h3><p class="sub">Consultas marcadas e atendimentos anteriores vinculados a este paciente.</p></div><span class="pill">'+patientAppointments.length+' registro(s)</span></div>'+
+ (patientAppointments.length?'<div class="patient-history-list">'+patientAppointments.map(a=>{const when=new Date(a.starts_at),status=a.status==="cancelled"?"Cancelada":a.status==="completed"?"Concluída":a.status==="confirmed"?"Confirmada":a.status==="scheduled"?"Agendada":a.status||"Agendada";return '<article class="patient-history-row"><div class="patient-history-date">'+when.toLocaleDateString("pt-BR")+'<small>'+when.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</small></div><div class="patient-history-content"><b>'+esc(a.patient_name||p.full_name)+'</b><p>'+esc(a.modality==="online"?"Online":"Presencial")+' · '+esc(a.payment_type==="convenio"?"Convênio":"Particular")+'</p><small>'+esc(a.notes||"Sem observações")+'</small></div><span class="pill">'+esc(status)+'</span></article>'}).join("")+'</div>':'<div class="empty">Nenhum agendamento encontrado para este paciente.</div>')+'</section>'+
  '<section class="panel patient-history-panel"><div class="patient-history-head"><div><h3>Histórico de consultas</h3><p class="sub">Abra cada atendimento para consultar a evolução clínica e os documentos anexados</p></div></div>'+
  (records.length?'<div class="patient-history-list">'+records.map(r=>{
   const date=new Date(r.consultation_date),files=attachmentsByRecord[r.id]||[];

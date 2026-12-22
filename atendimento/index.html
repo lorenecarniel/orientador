@@ -460,23 +460,44 @@ table th,.table th{background:#f7f9fc;color:#8b98aa}table td,.table td{color:#45
 .dash-welcome{background:linear-gradient(115deg,#1d4c91,#01355E)}.dash-profile-card{border-color:#e8edf4;background:#fff;box-shadow:0 7px 22px rgba(35,58,89,.05)}.dash-profile-photo,.dash-metric-icon,.dash-shortcut-icon{background:#EAF2FB;color:#01355E}.dash-profile-name h2,.dash-section-head h2,.dash-panel-head h2,.dash-shortcut b{color:#263e5e}.dash-profile-actions .btn,.dash-profile-public{color:#01355E}.dash-metric strong{color:#172f4f}.dash-shortcut{border-color:#e8edf4;box-shadow:0 4px 14px rgba(35,58,89,.035)}.dash-shortcut:before{background:#9bb9cb}.dash-shortcut:hover{border-color:#c7d9ff}.dash-shortcut:hover:before{background:#01355E}.dash-arrow{color:#01355E}
 @media(max-width:900px){.content{padding:25px 22px 38px}}@media(max-width:700px){.content{padding:19px 14px 30px}}@media(max-width:420px){.content{padding:16px 11px 26px}}
 
+
+/* Ajustes solicitados para o menu lateral */
+.sidebar{padding:13px 14px 18px;gap:18px;background:#fff!important;border-right:1px solid #e8edf2!important}
+.brand{min-height:0!important;height:auto!important;margin:0 0 8px!important;padding:2px 8px 12px!important;border-bottom:1px solid #edf1f5!important;justify-content:flex-start!important}
+.brand img{display:block;width:100%!important;max-width:172px!important;height:auto!important;max-height:64px!important;padding:0!important;margin:0 auto!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+.sidebar-navigation{min-height:0}
+.navlabel{padding:0 12px 8px!important;color:#8393a4!important;font-size:9px!important;letter-spacing:.12em!important}
+.nav{display:grid;gap:5px!important;padding:0 2px}
+.nav button{min-height:42px!important;padding:10px 12px!important;gap:12px!important;border-radius:10px!important;color:#53677c!important;font-size:12px!important;font-weight:600!important;background:transparent!important;box-shadow:none!important;transition:background .16s,color .16s!important}
+.nav button .ico{width:19px!important;height:19px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 19px!important;color:#74869a!important;font-size:0!important}
+.nav button .ico svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{background:#f3f7fa!important;color:#01355E!important}
+.nav button:hover .ico{color:#01355E!important}
+.nav button.active{background:#EAF2FB!important;color:#01355E!important;font-weight:750!important;box-shadow:inset 3px 0 #01355E!important}
+.nav button.active .ico{color:#01355E!important}
+.agent-nav-group{margin:12px 0 8px!important;padding:12px 0 4px!important;border-top:1px solid #edf1f5!important}
+.agent-nav-title{padding:0 12px 8px!important;color:#8393a4!important;font-size:9px!important;font-weight:800!important;letter-spacing:.11em!important}
+.nav button.agent-nav-sub{min-height:39px!important;padding-left:12px!important;color:#53677c!important;font-size:11px!important}
+.nav button.agent-nav-sub .ico{width:19px!important}
+.nav button.agent-nav-sub.active{background:#EAF2FB!important;color:#01355E!important}
+.sidebar .sidebottom{display:none!important}
+@media(max-width:760px){.sidebar{padding:13px 14px 18px!important}.brand{margin-bottom:8px!important}}
+
 </style></head>
 <body>
 <div class="app">
 <aside class="sidebar">
  <div class="brand"><img src="../img/logo-lockup.png" alt="OrientaDor — Atendimento inteligente"></div>
- <div><div class="navlabel">Workspace</div><nav class="nav" id="sidenav">
- <button data-page="overview" class="active"><span class="ico">▦</span>Visão geral</button>
- <button data-page="conversations"><span class="ico">▤</span>Conversas</button>
- <button data-page="agenda"><span class="ico">▦</span>Agenda</button>
- <button data-page="patients"><span class="ico">♙</span>Pacientes</button>
- <button data-page="preConsultations"><span class="ico">▤</span>Pré-consultas</button>
- 
- <div class="agent-nav-group" id="agentNavGroup"><div class="agent-nav-title">✦ Agente Virtual</div><button class="agent-nav-sub" data-page="builder">▦ Fluxo de atendimento</button><button class="agent-nav-sub" data-page="channels">◉ Canais de atendimento</button></div>
- <button data-page="profile"><span class="ico">♙</span>Meu perfil</button>
- <button data-page="settings"><span class="ico">⚙</span>Configurações</button>
+ <div class="sidebar-navigation"><div class="navlabel">Workspace</div><nav class="nav" id="sidenav">
+ <button data-page="overview" class="active"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>Visão geral</button>
+ <button data-page="conversations"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span>Conversas</button>
+ <button data-page="agenda"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span>Agenda</button>
+ <button data-page="patients"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6"/></svg></span>Pacientes</button>
+ <button data-page="preConsultations"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM8 6h8M6 8v8M18 8v8M8 18h8M10 12h4"/></svg></span>Pré-consultas</button>
+ <div class="agent-nav-group" id="agentNavGroup"><div class="agent-nav-title">✦ Agente Virtual</div><button class="agent-nav-sub" data-page="builder"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a2 2 0 0 1 2 2V14M6.5 10v4a2 2 0 0 0 2 2H14"/></svg></span>Fluxo de atendimento</button><button class="agent-nav-sub" data-page="channels"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5"/></svg></span>Canais de atendimento</button></div>
+ <button data-page="profile"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Meu perfil</button>
+ <button data-page="settings"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/></svg></span>Configurações</button>
  </nav></div>
- <div class="sidebottom"><b>Ambiente de desenvolvimento</b><span>Perfil e fluxos são sincronizados com sua conta. Canais e conversas ainda estão em desenvolvimento.</span></div>
 </aside>
 <main class="main">
  <header class="topbar"><div class="crumb">OrientaDor <span style="color:#b8c4c8">/</span> <b id="crumb">Visão geral</b></div><div class="topright"><span class="top-status draft" id="topProfileStatus">● Perfil não enviado</span><div class="notification-wrap"><button class="notification-bell" id="notificationBell" type="button" aria-label="Notificações" title="Abrir notificações" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-bell-dot" id="notificationBellDot" hidden></span></button><div class="notification-panel" id="notificationPanel" role="dialog" aria-label="Notificações"><h4>Notificações</h4><div id="notificationItems"><p style="margin:0;color:#71818b;font-size:12px">Nenhuma notificação nova.</p></div></div></div><button class="btn" id="logoutBtn">Sair</button><div class="avatar" id="userAvatar">OD</div></div></header>
